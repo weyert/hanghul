@@ -137,11 +137,11 @@ export const translations = {
       } as LocaleRecord,
     },
     stat1: {
-      year:  { en: ‘1443’,                nl: ‘1443’                  } as LocaleRecord,
-      title: { en: ‘Created by King Sejong’, nl: ‘Gemaakt door Koning Sejong’ } as LocaleRecord,
+      year:  { en: '1443',                nl: '1443'                  } as LocaleRecord,
+      title: { en: 'Created by King Sejong', nl: 'Gemaakt door Koning Sejong' } as LocaleRecord,
       desc:  {
-        en: ‘King Sejong created Hangul to spread literacy. Before it, Koreans wrote in Chinese characters—accessible only to the elite.’,
-        nl: ‘Koning Sejong maakte Hangul om lezen voor iedereen mogelijk te maken. Daarvoor schreven Koreanen alleen in Chinese karakters.’,
+        en: 'King Sejong created Hangul to spread literacy. Before it, Koreans wrote in Chinese characters—accessible only to the elite.',
+        nl: 'Koning Sejong maakte Hangul om lezen voor iedereen mogelijk te maken. Daarvoor schreven Koreanen alleen in Chinese karakters.',
       } as LocaleRecord,
     },
     stat2: {
