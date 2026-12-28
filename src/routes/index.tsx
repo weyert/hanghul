@@ -139,7 +139,7 @@ function HomePage() {
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
-              to={`/${language}/consonants`}
+              to={localePath(language, '/consonants')}
               className="btn-primary inline-flex items-center gap-2 text-white font-bold px-7 py-3 rounded-xl cursor-pointer text-sm"
             >
               {tr(t.startLearning, language)} <ArrowRight size={15} />

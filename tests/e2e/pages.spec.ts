@@ -4,7 +4,7 @@ const primaryRoutes = [
   {
     path: '/',
     heading: '한글',
-    expectedText: ['Learn the Korean Alphabet', 'Your Learning Path', 'Why Hangul is Remarkable'],
+    expectedText: ['Learn the Korean Alphabet', 'Your Learning Path', 'Why Hangul Works'],
   },
   {
     path: '/consonants',
@@ -24,12 +24,12 @@ const primaryRoutes = [
   {
     path: '/pronounce',
     heading: 'Pronounce',
-    expectedText: ['Enter Korean text to see its syllable-by-syllable breakdown', 'Hello', 'Thank you'],
+    expectedText: ['Enter Korean text and split it by syllable', 'Hello', 'Thank you'],
   },
   {
     path: '/builder',
     heading: 'Builder',
-    expectedText: ['Pick a consonant + vowel to compose a syllable block', 'Vowel', 'Preview'],
+    expectedText: ['Pick a consonant and vowel to build a syllable block', 'Vowel', 'Preview'],
   },
 ] as const
 
@@ -37,7 +37,7 @@ const expandedRoutes = [
   {
     path: '/learn',
     heading: 'Guided Lessons',
-    expectedText: ['Meet each character, then test yourself right away', 'See it. Hear it. Test it.', 'Start Learning'],
+    expectedText: ['Meet each character, then test it', 'See it. Hear it. Test it.', 'Start Learning'],
   },
   {
     path: '/blocks',
@@ -77,31 +77,31 @@ const expandedRoutes = [
   {
     path: '/batchim',
     heading: 'Batchim Basics',
-    expectedText: ['Final consonants are where Korean starts', 'Beginner way to think about it', 'The "7 Final Sounds" Rule'],
+    expectedText: ['Learn how final consonants change Korean syllable sounds', 'How to think about it', 'The 7 final sounds'],
   },
   {
     path: '/grammar',
     heading: 'Grammar 101',
-    expectedText: ['Sentence Structure: SOV', 'Particles: The Language Glue', 'Putting it together'],
+    expectedText: ['Sentence Structure: SOV', 'Korean tags nouns with short particles', 'Putting it together'],
   },
   {
     path: '/contrast-drills',
     heading: 'Contrast Drills',
-    expectedText: ['Train the sounds beginners confuse most often', 'Listen for:', 'ㄱ / ㅋ / ㄲ'],
+    expectedText: ['Train the sounds beginners confuse most', 'Listen for:', 'ㄱ / ㅋ / ㄲ'],
   },
   {
     path: '/english-guide',
-    heading: 'Learning Hangul as an English Speaker',
-    expectedText: ['The good news', 'Sounds that transfer directly', 'Your 5 biggest challenges'],
+    heading: 'Hangul for English Speakers',
+    expectedText: ['What English Gives You', 'Sounds that transfer directly', 'Five Sounds to Drill'],
   },
   {
     path: '/dutch-guide',
-    heading: 'Hangul leren voor Nederlandstaligen',
-    expectedText: ['Jouw voordeel als Nederlander', 'Klanken die je al kent', 'ㅡ starts from de'],
+    heading: 'Hangul voor Nederlandstaligen',
+    expectedText: ['Wat Nederlands je geeft', 'Klanken die je al kent', 'ㅡ begint bij de'],
   },
   {
     path: '/romanization-guide',
-    heading: 'Romanization: What It Is and Why to Move Past It',
+    heading: 'Romanization: use it, then drop it',
     expectedText: ['What is romanization?', 'The three main systems', 'Revised Romanization of Korean'],
   },
   {
@@ -138,7 +138,7 @@ test.describe('navigation', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Vowels' })).toBeVisible()
 
     await page.getByRole('navigation').getByRole('link', { name: 'Quiz' }).click()
-    await expect(page).toHaveURL('/quiz')
+    await expect(page).toHaveURL('/en/quiz')
     await expect(page.getByRole('heading', { level: 1, name: 'Quiz' })).toBeVisible()
   })
 
@@ -152,7 +152,7 @@ test.describe('navigation', () => {
     await expect(page.locator('header').getByRole('link', { name: 'Builder', exact: true })).toBeVisible()
 
     await page.locator('header').getByRole('link', { name: 'Builder', exact: true }).click()
-    await expect(page).toHaveURL('/builder')
+    await expect(page).toHaveURL('/en/builder')
     await expect(page.getByRole('heading', { level: 1, name: 'Builder' })).toBeVisible()
   })
 })
