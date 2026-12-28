@@ -164,8 +164,8 @@ function MnemonicGlyph({ kind }: { kind: HangulMnemonicVisualData['kind'] }) {
 function DoubleGlyph({ children }: { children: ReactNode }) {
   return (
     <>
-      <g transform="translate(-14 0) scale(0.86)" transformOrigin="60 46">{children}</g>
-      <g transform="translate(18 0) scale(0.86)" transformOrigin="60 46">{children}</g>
+      <g transform="translate(-14 0) scale(0.86)" style={{ transformOrigin: '60px 46px' }}>{children}</g>
+      <g transform="translate(18 0) scale(0.86)" style={{ transformOrigin: '60px 46px' }}>{children}</g>
     </>
   )
 }
@@ -173,10 +173,10 @@ function DoubleGlyph({ children }: { children: ReactNode }) {
 function CompoundGlyph({ left, right }: { left: HangulMnemonicVisualData['kind']; right: HangulMnemonicVisualData['kind'] }) {
   return (
     <>
-      <g transform="translate(-18 0) scale(0.72)" transformOrigin="60 46">
+      <g transform="translate(-18 0) scale(0.72)" style={{ transformOrigin: '60px 46px' }}>
         <MnemonicGlyph kind={left} />
       </g>
-      <g transform="translate(22 0) scale(0.72)" transformOrigin="60 46">
+      <g transform="translate(22 0) scale(0.72)" style={{ transformOrigin: '60px 46px' }}>
         <MnemonicGlyph kind={right} />
       </g>
     </>

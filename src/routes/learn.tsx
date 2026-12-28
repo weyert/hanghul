@@ -1053,6 +1053,7 @@ export function LearnPage() {
   }
 
   const handleQuizNext = (correct: boolean) => {
+    if (!selectedDay) return
     const nextScore = score + (correct ? 1 : 0)
     if (correct) setScore(s => s + 1)
     if (!correct && char) {

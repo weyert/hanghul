@@ -125,13 +125,13 @@ export function useLeitnerTrainer() {
   }, [streak.streakCount])
 
   // Get cards prioritized for practice (box1 > box2 > box3, shuffled within each tier)
-  const getSessionCards = useCallback((cards: Array<{ id: string }>, sessionSize = 12) => {
+  const getSessionCards = useCallback(<T extends { id: string }>(cards: T[], sessionSize = 12): T[] => {
     const box1Cards = cards.filter(c => boxes.box1.has(c.id))
     const box2Cards = cards.filter(c => boxes.box2.has(c.id))
     const box3Cards = cards.filter(c => boxes.box3.has(c.id))
     const unassignedCards = cards.filter(c => !boxes.box1.has(c.id) && !boxes.box2.has(c.id) && !boxes.box3.has(c.id))
 
-    const shuffle = (arr: typeof cards) => [...arr].sort(() => Math.random() - 0.5)
+    const shuffle = (arr: T[]) => [...arr].sort(() => Math.random() - 0.5)
 
     const session = [
       ...shuffle(box1Cards),

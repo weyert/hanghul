@@ -1,4 +1,5 @@
-import type { HangulMnemonicAlt, Locale } from './hangul'
+import type { Locale } from '../contexts/LanguageContext'
+import type { HangulMnemonicAlt } from './hangul'
 
 /**
  * Alternative mnemonics for characters that don't resonate with the primary mnemonic.

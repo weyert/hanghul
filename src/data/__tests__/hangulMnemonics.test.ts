@@ -29,7 +29,7 @@ describe('Hangul mnemonics', () => {
   it('has generated image files for every character visual', () => {
     for (const char of allCharacters) {
       const visual = getHangulMnemonicVisual(char)
-      const file = join(process.cwd(), 'public', visual?.imageSrc.replace(/^\//, '') ?? '')
+      const file = join(process.cwd(), 'public', visual?.imageSrc?.replace(/^\//, '') ?? '')
 
       expect(existsSync(file), `${char.id} generated image exists`).toBe(true)
     }
