@@ -133,6 +133,7 @@ function getFlaggedRoutes(locale: Locale) {
 // Single source of truth for desktop and mobile.
 
 type NavItem = { to: string; label: string }
+type NavGroup = { label: string; items: NavItem[] }
 
 function useNavItems(): NavItem[] {
   const { language: locale } = useLanguage()
@@ -193,6 +194,71 @@ function useNavItems(): NavItem[] {
     }))
 
   return [...appItems, ...contentItems]
+}
+
+function useJourneyNavGroups(): NavGroup[] {
+  const { language: locale } = useLanguage()
+
+  const guidedLearn       = useBooleanFlagValue(FLAGS.GUIDED_LEARN, false)
+  const syllableChart     = useBooleanFlagValue(FLAGS.SYLLABLE_CHART, false)
+  const vocabulary        = useBooleanFlagValue(FLAGS.VOCABULARY, false)
+  const typingPractice    = useBooleanFlagValue(FLAGS.TYPING_PRACTICE, false)
+  const progressDashboard = useBooleanFlagValue(FLAGS.PROGRESS_DASHBOARD, false)
+  const strokeOrder       = useBooleanFlagValue(FLAGS.STROKE_ORDER, false)
+  const koreaFacts        = useBooleanFlagValue(FLAGS.KOREA_FACTS, false)
+  const contrastDrills    = useBooleanFlagValue(FLAGS.CONTRAST_DRILLS, false)
+  const romanizationGuide = useBooleanFlagValue(FLAGS.ROMANIZATION_GUIDE, false)
+  const ipaGuide          = useBooleanFlagValue(FLAGS.IPA_GUIDE, false)
+  const englishGuide      = useBooleanFlagValue(FLAGS.ENGLISH_GUIDE, false)
+  const dutchGuide        = useBooleanFlagValue(FLAGS.DUTCH_GUIDE, false)
+  const grammarGuide      = useBooleanFlagValue(FLAGS.GRAMMAR_GUIDE, false)
+  const batchimLesson     = useBooleanFlagValue(FLAGS.BATCHIM_LESSON, false)
+  const syllableBlocks    = useBooleanFlagValue(FLAGS.SYLLABLE_BLOCKS, false)
+
+  const groups: NavGroup[] = [
+    {
+      label: tr(translations.nav.course, locale),
+      items: [
+        { to: localePath(locale, '/course'), label: tr(translations.nav.course, locale) },
+        guidedLearn && { to: localePath(locale, '/learn'), label: tr(translations.nav.lessons, locale) },
+        { to: `/${locale}/consonants`, label: tr(translations.nav.consonants, locale) },
+        { to: `/${locale}/vowels`, label: tr(translations.nav.vowels, locale) },
+        syllableBlocks && { to: `/${locale}/blocks`, label: tr(translations.nav.blocks, locale) },
+        batchimLesson && { to: `/${locale}/batchim`, label: tr(translations.nav.batchim, locale) },
+        { to: localePath(locale, '/level-1'), label: tr(translations.nav.level1, locale) },
+        { to: localePath(locale, '/level-2'), label: tr(translations.nav.level2, locale) },
+        { to: localePath(locale, '/level-3'), label: tr(translations.nav.level3, locale) },
+        vocabulary && { to: localePath(locale, '/vocabulary'), label: tr(translations.nav.vocabulary, locale) },
+        { to: localePath(locale, '/counting'), label: tr(translations.nav.counting, locale) },
+        koreaFacts && { to: localePath(locale, '/korea-facts'), label: tr(translations.nav.koreaFacts, locale) },
+      ].filter(Boolean) as NavItem[],
+    },
+    {
+      label: tr(translations.nav.practice, locale),
+      items: [
+        { to: localePath(locale, '/quiz'), label: tr(translations.nav.quiz, locale) },
+        typingPractice && { to: localePath(locale, '/typing'), label: tr(translations.nav.typing, locale) },
+        { to: localePath(locale, '/builder'), label: tr(translations.nav.builder, locale) },
+        { to: localePath(locale, '/pronounce'), label: tr(translations.nav.pronounce, locale) },
+        strokeOrder && { to: localePath(locale, '/stroke-order'), label: tr(translations.nav.strokeOrder, locale) },
+        contrastDrills && { to: localePath(locale, '/contrast-drills'), label: tr(translations.nav.contrastDrills, locale) },
+        progressDashboard && { to: localePath(locale, '/progress'), label: tr(translations.nav.progress, locale) },
+      ].filter(Boolean) as NavItem[],
+    },
+    {
+      label: tr(translations.nav.reference, locale),
+      items: [
+        syllableChart && { to: localePath(locale, '/syllable-chart'), label: tr(translations.nav.chart, locale) },
+        grammarGuide && { to: `/${locale}/grammar`, label: tr(translations.nav.grammar, locale) },
+        romanizationGuide && { to: `/${locale}/romanization-guide`, label: tr(translations.nav.romanization, locale) },
+        ipaGuide && { to: `/${locale}/ipa-guide`, label: tr(translations.nav.ipa, locale) },
+        locale === 'en' && englishGuide && { to: `/${locale}/english-guide`, label: tr(translations.nav.englishGuide, locale) },
+        locale === 'nl' && dutchGuide && { to: `/${locale}/dutch-guide`, label: tr(translations.nav.dutchGuide, locale) },
+      ].filter(Boolean) as NavItem[],
+    },
+  ]
+
+  return groups.filter(group => group.items.length > 0)
 }
 
 // ─── More dropdown (desktop) ──────────────────────────────────────────
@@ -278,6 +344,84 @@ function MoreDropdown() {
   )
 }
 
+function JourneyDropdown({ group }: { group: NavGroup }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const { location } = useRouterState()
+
+  useEffect(() => { setOpen(false) }, [location.pathname])
+
+  useEffect(() => {
+    if (!open) return
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('mousedown', handler)
+    return () => document.removeEventListener('mousedown', handler)
+  }, [open])
+
+  const anyActive = group.items.some(
+    item => location.pathname === item.to || location.pathname.startsWith(item.to + '/')
+  )
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        onClick={() => setOpen(o => !o)}
+        className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-150 cursor-pointer ${
+          anyActive || open ? 'bg-[var(--c-accent-muted)]' : 'hover:bg-[var(--c-ghost-bg)]'
+        }`}
+        style={{ color: anyActive || open ? 'var(--c-accent-text)' : 'var(--c-2)' }}
+        onMouseEnter={(e) => { if (!anyActive && !open) (e.currentTarget as HTMLElement).style.color = 'var(--c-1)' }}
+        onMouseLeave={(e) => { if (!anyActive && !open) (e.currentTarget as HTMLElement).style.color = 'var(--c-2)' }}
+        aria-expanded={open}
+      >
+        {group.label}
+        <svg
+          width="12" height="12" viewBox="0 0 12 12" fill="none"
+          stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+          style={{ transition: 'transform 0.15s ease', transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }}
+        >
+          <polyline points="2,4 6,8 10,4" />
+        </svg>
+      </button>
+
+      {open && (
+        <div
+          className="absolute left-0 top-full mt-1.5 min-w-52 rounded-xl py-1.5 z-50"
+          style={{ background: 'var(--c-overlay)', border: '1px solid var(--c-border)', boxShadow: 'var(--c-shadow)' }}
+        >
+          {group.items.map(({ to, label }) => {
+            const isActive = location.pathname === to || location.pathname.startsWith(to + '/')
+            return (
+              <Link
+                key={to}
+                to={to}
+                className="block px-4 py-2 text-sm font-medium transition-colors duration-100 cursor-pointer"
+                style={{ background: isActive ? 'var(--c-accent-muted)' : undefined, color: isActive ? 'var(--c-accent-text)' : 'var(--c-2)' }}
+                onMouseEnter={(e) => {
+                  if (!isActive) {
+                    ;(e.currentTarget as HTMLElement).style.color = 'var(--c-1)'
+                    ;(e.currentTarget as HTMLElement).style.background = 'var(--c-ghost-bg)'
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (!isActive) {
+                    ;(e.currentTarget as HTMLElement).style.color = 'var(--c-2)'
+                    ;(e.currentTarget as HTMLElement).style.background = ''
+                  }
+                }}
+              >
+                {label}
+              </Link>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
+
 // ─── Mobile nav links ─────────────────────────────────────────────────
 
 function FlaggedMobileNavLinks({ onLinkClick }: { onLinkClick?: () => void }) {
@@ -286,6 +430,25 @@ function FlaggedMobileNavLinks({ onLinkClick }: { onLinkClick?: () => void }) {
     <>
       {routes.map(({ to, label }) => (
         <MobileNavLink key={to} to={to} onClick={onLinkClick}>{label}</MobileNavLink>
+      ))}
+    </>
+  )
+}
+
+function JourneyMobileNavLinks({ onLinkClick }: { onLinkClick?: () => void }) {
+  const groups = useJourneyNavGroups()
+
+  return (
+    <>
+      {groups.map(group => (
+        <div key={group.label} className="py-1">
+          <p className="px-4 pb-1 pt-2 text-[11px] font-black uppercase tracking-widest" style={{ color: 'var(--c-4)' }}>{group.label}</p>
+          <div className="space-y-1">
+            {group.items.map(item => (
+              <MobileNavLink key={item.to} to={item.to} onClick={onLinkClick}>{item.label}</MobileNavLink>
+            ))}
+          </div>
+        </div>
       ))}
     </>
   )
@@ -429,6 +592,7 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
   const { language, setLanguage } = useLanguage()
   const { location } = useRouterState()
   const { track } = useAnalytics()
+  const journeyGroups = useJourneyNavGroups()
 
   useEffect(() => {
     track('page_view', { path: location.pathname })
@@ -489,12 +653,7 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
             </Link>
 
             <nav className="hidden md:flex items-center gap-0.5">
-              <NavLink to={`/${language}/consonants`}>{tr(translations.nav.consonants, language)}</NavLink>
-              <NavLink to={`/${language}/vowels`}>{tr(translations.nav.vowels, language)}</NavLink>
-              <NavLink to={localePath(language, '/quiz')}>{tr(translations.nav.quiz, language)}</NavLink>
-              <NavLink to={localePath(language, '/pronounce')}>{tr(translations.nav.pronounce, language)}</NavLink>
-              <NavLink to={localePath(language, '/builder')}>{tr(translations.nav.builder, language)}</NavLink>
-              <MoreDropdown />
+              {journeyGroups.map(group => <JourneyDropdown key={group.label} group={group} />)}
               <div className="w-px h-4 mx-2" style={{ background: 'var(--c-divider)' }} />
               <ThemeToggle />
               <div className="w-px h-4 mx-2" style={{ background: 'var(--c-divider)' }} />
@@ -522,12 +681,7 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
               className={`md:hidden px-4 py-3 space-y-1 ${menuOpen ? 'menu-slide-down' : 'menu-slide-up'}`}
               style={{ background: 'var(--c-overlay)', borderTop: '1px solid var(--c-border-sub)' }}
             >
-              <MobileNavLink to={`/${language}/consonants`} onClick={closeMenu}>{tr(translations.nav.consonants, language)}</MobileNavLink>
-              <MobileNavLink to={`/${language}/vowels`} onClick={closeMenu}>{tr(translations.nav.vowels, language)}</MobileNavLink>
-              <MobileNavLink to={localePath(language, '/quiz')} onClick={closeMenu}>{tr(translations.nav.quiz, language)}</MobileNavLink>
-              <MobileNavLink to={localePath(language, '/pronounce')} onClick={closeMenu}>{tr(translations.nav.pronounce, language)}</MobileNavLink>
-              <MobileNavLink to={localePath(language, '/builder')} onClick={closeMenu}>{tr(translations.nav.builder, language)}</MobileNavLink>
-              <FlaggedMobileNavLinks onLinkClick={closeMenu} />
+              <JourneyMobileNavLinks onLinkClick={closeMenu} />
               <div className="pt-2 mt-1" style={{ borderTop: '1px solid var(--c-border-sub)' }}>
                 <LanguageSwitcher />
               </div>

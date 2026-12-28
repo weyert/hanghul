@@ -139,13 +139,13 @@ function HomePage() {
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
-              to={localePath(language, '/consonants')}
+              to={localePath(language, '/course')}
               className="btn-primary inline-flex items-center gap-2 text-white font-bold px-7 py-3 rounded-xl cursor-pointer text-sm"
             >
               {tr(t.startLearning, language)} <ArrowRight size={15} />
             </Link>
             <Link
-              to={localePath(language, '/quiz')}
+              to={localePath(language, '/learn')}
               className="btn-ghost inline-flex items-center gap-2 font-semibold px-7 py-3 rounded-xl cursor-pointer text-sm"
               style={{ color: 'var(--c-1)' }}
             >
@@ -305,7 +305,7 @@ function HomePage() {
           <p className="text-xs font-bold uppercase tracking-widest" style={{ color: 'var(--c-3)' }}>{tr(t.pronunciationTools, language)}</p>
           <div className="flex-1 h-px" style={{ background: 'var(--c-divider)' }} />
         </div>
-        <div className={`grid grid-cols-1 gap-4 ${contrastDrills ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <ToolCard
             to={localePath(language, '/pronounce')}
             korean="발"
@@ -322,6 +322,13 @@ function HomePage() {
               desc={tr(t.grammarCard.desc, language)}
             />
           )}
+          <ToolCard
+            to={localePath(language, '/counting')}
+            korean="숫"
+            label={tr(t.countingCard.label, language)}
+            subLabel={tr(t.countingCard.subLabel, language)}
+            desc={tr(t.countingCard.desc, language)}
+          />
           <ToolCard
             to={localePath(language, '/builder')}
             korean="조"

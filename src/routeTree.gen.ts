@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as VowelsRouteImport } from './routes/vowels'
 import { Route as VocabularyRouteImport } from './routes/vocabulary'
 import { Route as TypingRouteImport } from './routes/typing'
+import { Route as TrainerRouteImport } from './routes/trainer'
 import { Route as SyllableChartRouteImport } from './routes/syllable-chart'
 import { Route as StrokeOrderRouteImport } from './routes/stroke-order'
 import { Route as RomanizationGuideRouteImport } from './routes/romanization-guide'
@@ -19,12 +20,17 @@ import { Route as QuizRouteImport } from './routes/quiz'
 import { Route as PronounceRouteImport } from './routes/pronounce'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as Level3RouteImport } from './routes/level-3'
+import { Route as Level2RouteImport } from './routes/level-2'
+import { Route as Level1RouteImport } from './routes/level-1'
 import { Route as LearnRouteImport } from './routes/learn'
 import { Route as KoreaFactsRouteImport } from './routes/korea-facts'
 import { Route as IpaGuideRouteImport } from './routes/ipa-guide'
 import { Route as GrammarRouteImport } from './routes/grammar'
 import { Route as EnglishGuideRouteImport } from './routes/english-guide'
 import { Route as DutchGuideRouteImport } from './routes/dutch-guide'
+import { Route as CourseRouteImport } from './routes/course'
+import { Route as CountingRouteImport } from './routes/counting'
 import { Route as ContrastDrillsRouteImport } from './routes/contrast-drills'
 import { Route as ConsonantsRouteImport } from './routes/consonants'
 import { Route as BuilderRouteImport } from './routes/builder'
@@ -34,13 +40,19 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LocaleVocabularyRouteImport } from './routes/$locale/vocabulary'
 import { Route as LocaleTypingRouteImport } from './routes/$locale/typing'
+import { Route as LocaleTrainerRouteImport } from './routes/$locale/trainer'
 import { Route as LocaleSyllableChartRouteImport } from './routes/$locale/syllable-chart'
 import { Route as LocaleStrokeOrderRouteImport } from './routes/$locale/stroke-order'
 import { Route as LocaleQuizRouteImport } from './routes/$locale/quiz'
 import { Route as LocalePronounceRouteImport } from './routes/$locale/pronounce'
 import { Route as LocaleProgressRouteImport } from './routes/$locale/progress'
+import { Route as LocaleLevel3RouteImport } from './routes/$locale/level-3'
+import { Route as LocaleLevel2RouteImport } from './routes/$locale/level-2'
+import { Route as LocaleLevel1RouteImport } from './routes/$locale/level-1'
 import { Route as LocaleLearnRouteImport } from './routes/$locale/learn'
 import { Route as LocaleKoreaFactsRouteImport } from './routes/$locale/korea-facts'
+import { Route as LocaleCourseRouteImport } from './routes/$locale/course'
+import { Route as LocaleCountingRouteImport } from './routes/$locale/counting'
 import { Route as LocaleContrastDrillsRouteImport } from './routes/$locale/contrast-drills'
 import { Route as LocaleBuilderRouteImport } from './routes/$locale/builder'
 import { Route as LocaleSlugRouteImport } from './routes/$locale/$slug'
@@ -58,6 +70,11 @@ const VocabularyRoute = VocabularyRouteImport.update({
 const TypingRoute = TypingRouteImport.update({
   id: '/typing',
   path: '/typing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrainerRoute = TrainerRouteImport.update({
+  id: '/trainer',
+  path: '/trainer',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SyllableChartRoute = SyllableChartRouteImport.update({
@@ -95,6 +112,21 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Level3Route = Level3RouteImport.update({
+  id: '/level-3',
+  path: '/level-3',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Level2Route = Level2RouteImport.update({
+  id: '/level-2',
+  path: '/level-2',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Level1Route = Level1RouteImport.update({
+  id: '/level-1',
+  path: '/level-1',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LearnRoute = LearnRouteImport.update({
   id: '/learn',
   path: '/learn',
@@ -123,6 +155,16 @@ const EnglishGuideRoute = EnglishGuideRouteImport.update({
 const DutchGuideRoute = DutchGuideRouteImport.update({
   id: '/dutch-guide',
   path: '/dutch-guide',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CourseRoute = CourseRouteImport.update({
+  id: '/course',
+  path: '/course',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CountingRoute = CountingRouteImport.update({
+  id: '/counting',
+  path: '/counting',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContrastDrillsRoute = ContrastDrillsRouteImport.update({
@@ -170,6 +212,11 @@ const LocaleTypingRoute = LocaleTypingRouteImport.update({
   path: '/$locale/typing',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LocaleTrainerRoute = LocaleTrainerRouteImport.update({
+  id: '/$locale/trainer',
+  path: '/$locale/trainer',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LocaleSyllableChartRoute = LocaleSyllableChartRouteImport.update({
   id: '/$locale/syllable-chart',
   path: '/$locale/syllable-chart',
@@ -195,6 +242,21 @@ const LocaleProgressRoute = LocaleProgressRouteImport.update({
   path: '/$locale/progress',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LocaleLevel3Route = LocaleLevel3RouteImport.update({
+  id: '/$locale/level-3',
+  path: '/$locale/level-3',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LocaleLevel2Route = LocaleLevel2RouteImport.update({
+  id: '/$locale/level-2',
+  path: '/$locale/level-2',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LocaleLevel1Route = LocaleLevel1RouteImport.update({
+  id: '/$locale/level-1',
+  path: '/$locale/level-1',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LocaleLearnRoute = LocaleLearnRouteImport.update({
   id: '/$locale/learn',
   path: '/$locale/learn',
@@ -203,6 +265,16 @@ const LocaleLearnRoute = LocaleLearnRouteImport.update({
 const LocaleKoreaFactsRoute = LocaleKoreaFactsRouteImport.update({
   id: '/$locale/korea-facts',
   path: '/$locale/korea-facts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LocaleCourseRoute = LocaleCourseRouteImport.update({
+  id: '/$locale/course',
+  path: '/$locale/course',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LocaleCountingRoute = LocaleCountingRouteImport.update({
+  id: '/$locale/counting',
+  path: '/$locale/counting',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LocaleContrastDrillsRoute = LocaleContrastDrillsRouteImport.update({
@@ -229,12 +301,17 @@ export interface FileRoutesByFullPath {
   '/builder': typeof BuilderRoute
   '/consonants': typeof ConsonantsRoute
   '/contrast-drills': typeof ContrastDrillsRoute
+  '/counting': typeof CountingRoute
+  '/course': typeof CourseRoute
   '/dutch-guide': typeof DutchGuideRoute
   '/english-guide': typeof EnglishGuideRoute
   '/grammar': typeof GrammarRoute
   '/ipa-guide': typeof IpaGuideRoute
   '/korea-facts': typeof KoreaFactsRoute
   '/learn': typeof LearnRoute
+  '/level-1': typeof Level1Route
+  '/level-2': typeof Level2Route
+  '/level-3': typeof Level3Route
   '/privacy': typeof PrivacyRoute
   '/progress': typeof ProgressRoute
   '/pronounce': typeof PronounceRoute
@@ -242,19 +319,26 @@ export interface FileRoutesByFullPath {
   '/romanization-guide': typeof RomanizationGuideRoute
   '/stroke-order': typeof StrokeOrderRoute
   '/syllable-chart': typeof SyllableChartRoute
+  '/trainer': typeof TrainerRoute
   '/typing': typeof TypingRoute
   '/vocabulary': typeof VocabularyRoute
   '/vowels': typeof VowelsRoute
   '/$locale/$slug': typeof LocaleSlugRoute
   '/$locale/builder': typeof LocaleBuilderRoute
   '/$locale/contrast-drills': typeof LocaleContrastDrillsRoute
+  '/$locale/counting': typeof LocaleCountingRoute
+  '/$locale/course': typeof LocaleCourseRoute
   '/$locale/korea-facts': typeof LocaleKoreaFactsRoute
   '/$locale/learn': typeof LocaleLearnRoute
+  '/$locale/level-1': typeof LocaleLevel1Route
+  '/$locale/level-2': typeof LocaleLevel2Route
+  '/$locale/level-3': typeof LocaleLevel3Route
   '/$locale/progress': typeof LocaleProgressRoute
   '/$locale/pronounce': typeof LocalePronounceRoute
   '/$locale/quiz': typeof LocaleQuizRoute
   '/$locale/stroke-order': typeof LocaleStrokeOrderRoute
   '/$locale/syllable-chart': typeof LocaleSyllableChartRoute
+  '/$locale/trainer': typeof LocaleTrainerRoute
   '/$locale/typing': typeof LocaleTypingRoute
   '/$locale/vocabulary': typeof LocaleVocabularyRoute
 }
@@ -266,12 +350,17 @@ export interface FileRoutesByTo {
   '/builder': typeof BuilderRoute
   '/consonants': typeof ConsonantsRoute
   '/contrast-drills': typeof ContrastDrillsRoute
+  '/counting': typeof CountingRoute
+  '/course': typeof CourseRoute
   '/dutch-guide': typeof DutchGuideRoute
   '/english-guide': typeof EnglishGuideRoute
   '/grammar': typeof GrammarRoute
   '/ipa-guide': typeof IpaGuideRoute
   '/korea-facts': typeof KoreaFactsRoute
   '/learn': typeof LearnRoute
+  '/level-1': typeof Level1Route
+  '/level-2': typeof Level2Route
+  '/level-3': typeof Level3Route
   '/privacy': typeof PrivacyRoute
   '/progress': typeof ProgressRoute
   '/pronounce': typeof PronounceRoute
@@ -279,19 +368,26 @@ export interface FileRoutesByTo {
   '/romanization-guide': typeof RomanizationGuideRoute
   '/stroke-order': typeof StrokeOrderRoute
   '/syllable-chart': typeof SyllableChartRoute
+  '/trainer': typeof TrainerRoute
   '/typing': typeof TypingRoute
   '/vocabulary': typeof VocabularyRoute
   '/vowels': typeof VowelsRoute
   '/$locale/$slug': typeof LocaleSlugRoute
   '/$locale/builder': typeof LocaleBuilderRoute
   '/$locale/contrast-drills': typeof LocaleContrastDrillsRoute
+  '/$locale/counting': typeof LocaleCountingRoute
+  '/$locale/course': typeof LocaleCourseRoute
   '/$locale/korea-facts': typeof LocaleKoreaFactsRoute
   '/$locale/learn': typeof LocaleLearnRoute
+  '/$locale/level-1': typeof LocaleLevel1Route
+  '/$locale/level-2': typeof LocaleLevel2Route
+  '/$locale/level-3': typeof LocaleLevel3Route
   '/$locale/progress': typeof LocaleProgressRoute
   '/$locale/pronounce': typeof LocalePronounceRoute
   '/$locale/quiz': typeof LocaleQuizRoute
   '/$locale/stroke-order': typeof LocaleStrokeOrderRoute
   '/$locale/syllable-chart': typeof LocaleSyllableChartRoute
+  '/$locale/trainer': typeof LocaleTrainerRoute
   '/$locale/typing': typeof LocaleTypingRoute
   '/$locale/vocabulary': typeof LocaleVocabularyRoute
 }
@@ -304,12 +400,17 @@ export interface FileRoutesById {
   '/builder': typeof BuilderRoute
   '/consonants': typeof ConsonantsRoute
   '/contrast-drills': typeof ContrastDrillsRoute
+  '/counting': typeof CountingRoute
+  '/course': typeof CourseRoute
   '/dutch-guide': typeof DutchGuideRoute
   '/english-guide': typeof EnglishGuideRoute
   '/grammar': typeof GrammarRoute
   '/ipa-guide': typeof IpaGuideRoute
   '/korea-facts': typeof KoreaFactsRoute
   '/learn': typeof LearnRoute
+  '/level-1': typeof Level1Route
+  '/level-2': typeof Level2Route
+  '/level-3': typeof Level3Route
   '/privacy': typeof PrivacyRoute
   '/progress': typeof ProgressRoute
   '/pronounce': typeof PronounceRoute
@@ -317,19 +418,26 @@ export interface FileRoutesById {
   '/romanization-guide': typeof RomanizationGuideRoute
   '/stroke-order': typeof StrokeOrderRoute
   '/syllable-chart': typeof SyllableChartRoute
+  '/trainer': typeof TrainerRoute
   '/typing': typeof TypingRoute
   '/vocabulary': typeof VocabularyRoute
   '/vowels': typeof VowelsRoute
   '/$locale/$slug': typeof LocaleSlugRoute
   '/$locale/builder': typeof LocaleBuilderRoute
   '/$locale/contrast-drills': typeof LocaleContrastDrillsRoute
+  '/$locale/counting': typeof LocaleCountingRoute
+  '/$locale/course': typeof LocaleCourseRoute
   '/$locale/korea-facts': typeof LocaleKoreaFactsRoute
   '/$locale/learn': typeof LocaleLearnRoute
+  '/$locale/level-1': typeof LocaleLevel1Route
+  '/$locale/level-2': typeof LocaleLevel2Route
+  '/$locale/level-3': typeof LocaleLevel3Route
   '/$locale/progress': typeof LocaleProgressRoute
   '/$locale/pronounce': typeof LocalePronounceRoute
   '/$locale/quiz': typeof LocaleQuizRoute
   '/$locale/stroke-order': typeof LocaleStrokeOrderRoute
   '/$locale/syllable-chart': typeof LocaleSyllableChartRoute
+  '/$locale/trainer': typeof LocaleTrainerRoute
   '/$locale/typing': typeof LocaleTypingRoute
   '/$locale/vocabulary': typeof LocaleVocabularyRoute
 }
@@ -343,12 +451,17 @@ export interface FileRouteTypes {
     | '/builder'
     | '/consonants'
     | '/contrast-drills'
+    | '/counting'
+    | '/course'
     | '/dutch-guide'
     | '/english-guide'
     | '/grammar'
     | '/ipa-guide'
     | '/korea-facts'
     | '/learn'
+    | '/level-1'
+    | '/level-2'
+    | '/level-3'
     | '/privacy'
     | '/progress'
     | '/pronounce'
@@ -356,19 +469,26 @@ export interface FileRouteTypes {
     | '/romanization-guide'
     | '/stroke-order'
     | '/syllable-chart'
+    | '/trainer'
     | '/typing'
     | '/vocabulary'
     | '/vowels'
     | '/$locale/$slug'
     | '/$locale/builder'
     | '/$locale/contrast-drills'
+    | '/$locale/counting'
+    | '/$locale/course'
     | '/$locale/korea-facts'
     | '/$locale/learn'
+    | '/$locale/level-1'
+    | '/$locale/level-2'
+    | '/$locale/level-3'
     | '/$locale/progress'
     | '/$locale/pronounce'
     | '/$locale/quiz'
     | '/$locale/stroke-order'
     | '/$locale/syllable-chart'
+    | '/$locale/trainer'
     | '/$locale/typing'
     | '/$locale/vocabulary'
   fileRoutesByTo: FileRoutesByTo
@@ -380,12 +500,17 @@ export interface FileRouteTypes {
     | '/builder'
     | '/consonants'
     | '/contrast-drills'
+    | '/counting'
+    | '/course'
     | '/dutch-guide'
     | '/english-guide'
     | '/grammar'
     | '/ipa-guide'
     | '/korea-facts'
     | '/learn'
+    | '/level-1'
+    | '/level-2'
+    | '/level-3'
     | '/privacy'
     | '/progress'
     | '/pronounce'
@@ -393,19 +518,26 @@ export interface FileRouteTypes {
     | '/romanization-guide'
     | '/stroke-order'
     | '/syllable-chart'
+    | '/trainer'
     | '/typing'
     | '/vocabulary'
     | '/vowels'
     | '/$locale/$slug'
     | '/$locale/builder'
     | '/$locale/contrast-drills'
+    | '/$locale/counting'
+    | '/$locale/course'
     | '/$locale/korea-facts'
     | '/$locale/learn'
+    | '/$locale/level-1'
+    | '/$locale/level-2'
+    | '/$locale/level-3'
     | '/$locale/progress'
     | '/$locale/pronounce'
     | '/$locale/quiz'
     | '/$locale/stroke-order'
     | '/$locale/syllable-chart'
+    | '/$locale/trainer'
     | '/$locale/typing'
     | '/$locale/vocabulary'
   id:
@@ -417,12 +549,17 @@ export interface FileRouteTypes {
     | '/builder'
     | '/consonants'
     | '/contrast-drills'
+    | '/counting'
+    | '/course'
     | '/dutch-guide'
     | '/english-guide'
     | '/grammar'
     | '/ipa-guide'
     | '/korea-facts'
     | '/learn'
+    | '/level-1'
+    | '/level-2'
+    | '/level-3'
     | '/privacy'
     | '/progress'
     | '/pronounce'
@@ -430,19 +567,26 @@ export interface FileRouteTypes {
     | '/romanization-guide'
     | '/stroke-order'
     | '/syllable-chart'
+    | '/trainer'
     | '/typing'
     | '/vocabulary'
     | '/vowels'
     | '/$locale/$slug'
     | '/$locale/builder'
     | '/$locale/contrast-drills'
+    | '/$locale/counting'
+    | '/$locale/course'
     | '/$locale/korea-facts'
     | '/$locale/learn'
+    | '/$locale/level-1'
+    | '/$locale/level-2'
+    | '/$locale/level-3'
     | '/$locale/progress'
     | '/$locale/pronounce'
     | '/$locale/quiz'
     | '/$locale/stroke-order'
     | '/$locale/syllable-chart'
+    | '/$locale/trainer'
     | '/$locale/typing'
     | '/$locale/vocabulary'
   fileRoutesById: FileRoutesById
@@ -455,12 +599,17 @@ export interface RootRouteChildren {
   BuilderRoute: typeof BuilderRoute
   ConsonantsRoute: typeof ConsonantsRoute
   ContrastDrillsRoute: typeof ContrastDrillsRoute
+  CountingRoute: typeof CountingRoute
+  CourseRoute: typeof CourseRoute
   DutchGuideRoute: typeof DutchGuideRoute
   EnglishGuideRoute: typeof EnglishGuideRoute
   GrammarRoute: typeof GrammarRoute
   IpaGuideRoute: typeof IpaGuideRoute
   KoreaFactsRoute: typeof KoreaFactsRoute
   LearnRoute: typeof LearnRoute
+  Level1Route: typeof Level1Route
+  Level2Route: typeof Level2Route
+  Level3Route: typeof Level3Route
   PrivacyRoute: typeof PrivacyRoute
   ProgressRoute: typeof ProgressRoute
   PronounceRoute: typeof PronounceRoute
@@ -468,19 +617,26 @@ export interface RootRouteChildren {
   RomanizationGuideRoute: typeof RomanizationGuideRoute
   StrokeOrderRoute: typeof StrokeOrderRoute
   SyllableChartRoute: typeof SyllableChartRoute
+  TrainerRoute: typeof TrainerRoute
   TypingRoute: typeof TypingRoute
   VocabularyRoute: typeof VocabularyRoute
   VowelsRoute: typeof VowelsRoute
   LocaleSlugRoute: typeof LocaleSlugRoute
   LocaleBuilderRoute: typeof LocaleBuilderRoute
   LocaleContrastDrillsRoute: typeof LocaleContrastDrillsRoute
+  LocaleCountingRoute: typeof LocaleCountingRoute
+  LocaleCourseRoute: typeof LocaleCourseRoute
   LocaleKoreaFactsRoute: typeof LocaleKoreaFactsRoute
   LocaleLearnRoute: typeof LocaleLearnRoute
+  LocaleLevel1Route: typeof LocaleLevel1Route
+  LocaleLevel2Route: typeof LocaleLevel2Route
+  LocaleLevel3Route: typeof LocaleLevel3Route
   LocaleProgressRoute: typeof LocaleProgressRoute
   LocalePronounceRoute: typeof LocalePronounceRoute
   LocaleQuizRoute: typeof LocaleQuizRoute
   LocaleStrokeOrderRoute: typeof LocaleStrokeOrderRoute
   LocaleSyllableChartRoute: typeof LocaleSyllableChartRoute
+  LocaleTrainerRoute: typeof LocaleTrainerRoute
   LocaleTypingRoute: typeof LocaleTypingRoute
   LocaleVocabularyRoute: typeof LocaleVocabularyRoute
 }
@@ -506,6 +662,13 @@ declare module '@tanstack/react-router' {
       path: '/typing'
       fullPath: '/typing'
       preLoaderRoute: typeof TypingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trainer': {
+      id: '/trainer'
+      path: '/trainer'
+      fullPath: '/trainer'
+      preLoaderRoute: typeof TrainerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/syllable-chart': {
@@ -557,6 +720,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/level-3': {
+      id: '/level-3'
+      path: '/level-3'
+      fullPath: '/level-3'
+      preLoaderRoute: typeof Level3RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/level-2': {
+      id: '/level-2'
+      path: '/level-2'
+      fullPath: '/level-2'
+      preLoaderRoute: typeof Level2RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/level-1': {
+      id: '/level-1'
+      path: '/level-1'
+      fullPath: '/level-1'
+      preLoaderRoute: typeof Level1RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/learn': {
       id: '/learn'
       path: '/learn'
@@ -597,6 +781,20 @@ declare module '@tanstack/react-router' {
       path: '/dutch-guide'
       fullPath: '/dutch-guide'
       preLoaderRoute: typeof DutchGuideRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/course': {
+      id: '/course'
+      path: '/course'
+      fullPath: '/course'
+      preLoaderRoute: typeof CourseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/counting': {
+      id: '/counting'
+      path: '/counting'
+      fullPath: '/counting'
+      preLoaderRoute: typeof CountingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contrast-drills': {
@@ -662,6 +860,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleTypingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$locale/trainer': {
+      id: '/$locale/trainer'
+      path: '/$locale/trainer'
+      fullPath: '/$locale/trainer'
+      preLoaderRoute: typeof LocaleTrainerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/$locale/syllable-chart': {
       id: '/$locale/syllable-chart'
       path: '/$locale/syllable-chart'
@@ -697,6 +902,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleProgressRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$locale/level-3': {
+      id: '/$locale/level-3'
+      path: '/$locale/level-3'
+      fullPath: '/$locale/level-3'
+      preLoaderRoute: typeof LocaleLevel3RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$locale/level-2': {
+      id: '/$locale/level-2'
+      path: '/$locale/level-2'
+      fullPath: '/$locale/level-2'
+      preLoaderRoute: typeof LocaleLevel2RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$locale/level-1': {
+      id: '/$locale/level-1'
+      path: '/$locale/level-1'
+      fullPath: '/$locale/level-1'
+      preLoaderRoute: typeof LocaleLevel1RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/$locale/learn': {
       id: '/$locale/learn'
       path: '/$locale/learn'
@@ -709,6 +935,20 @@ declare module '@tanstack/react-router' {
       path: '/$locale/korea-facts'
       fullPath: '/$locale/korea-facts'
       preLoaderRoute: typeof LocaleKoreaFactsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$locale/course': {
+      id: '/$locale/course'
+      path: '/$locale/course'
+      fullPath: '/$locale/course'
+      preLoaderRoute: typeof LocaleCourseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$locale/counting': {
+      id: '/$locale/counting'
+      path: '/$locale/counting'
+      fullPath: '/$locale/counting'
+      preLoaderRoute: typeof LocaleCountingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$locale/contrast-drills': {
@@ -743,12 +983,17 @@ const rootRouteChildren: RootRouteChildren = {
   BuilderRoute: BuilderRoute,
   ConsonantsRoute: ConsonantsRoute,
   ContrastDrillsRoute: ContrastDrillsRoute,
+  CountingRoute: CountingRoute,
+  CourseRoute: CourseRoute,
   DutchGuideRoute: DutchGuideRoute,
   EnglishGuideRoute: EnglishGuideRoute,
   GrammarRoute: GrammarRoute,
   IpaGuideRoute: IpaGuideRoute,
   KoreaFactsRoute: KoreaFactsRoute,
   LearnRoute: LearnRoute,
+  Level1Route: Level1Route,
+  Level2Route: Level2Route,
+  Level3Route: Level3Route,
   PrivacyRoute: PrivacyRoute,
   ProgressRoute: ProgressRoute,
   PronounceRoute: PronounceRoute,
@@ -756,19 +1001,26 @@ const rootRouteChildren: RootRouteChildren = {
   RomanizationGuideRoute: RomanizationGuideRoute,
   StrokeOrderRoute: StrokeOrderRoute,
   SyllableChartRoute: SyllableChartRoute,
+  TrainerRoute: TrainerRoute,
   TypingRoute: TypingRoute,
   VocabularyRoute: VocabularyRoute,
   VowelsRoute: VowelsRoute,
   LocaleSlugRoute: LocaleSlugRoute,
   LocaleBuilderRoute: LocaleBuilderRoute,
   LocaleContrastDrillsRoute: LocaleContrastDrillsRoute,
+  LocaleCountingRoute: LocaleCountingRoute,
+  LocaleCourseRoute: LocaleCourseRoute,
   LocaleKoreaFactsRoute: LocaleKoreaFactsRoute,
   LocaleLearnRoute: LocaleLearnRoute,
+  LocaleLevel1Route: LocaleLevel1Route,
+  LocaleLevel2Route: LocaleLevel2Route,
+  LocaleLevel3Route: LocaleLevel3Route,
   LocaleProgressRoute: LocaleProgressRoute,
   LocalePronounceRoute: LocalePronounceRoute,
   LocaleQuizRoute: LocaleQuizRoute,
   LocaleStrokeOrderRoute: LocaleStrokeOrderRoute,
   LocaleSyllableChartRoute: LocaleSyllableChartRoute,
+  LocaleTrainerRoute: LocaleTrainerRoute,
   LocaleTypingRoute: LocaleTypingRoute,
   LocaleVocabularyRoute: LocaleVocabularyRoute,
 }

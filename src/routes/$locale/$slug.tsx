@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { getContentPage, getContentPageLocales, getContentPageMeta } from '../../content/registry'
 import { MDX_COMPONENTS } from '../../components/mdx'
@@ -8,6 +8,8 @@ import { FlagGate } from '../../components/FlagGate'
 import { FallbackBanner } from '../../components/FallbackBanner'
 import { CONTENT_ARTWORK, PageArtwork } from '../../components/PageArtwork'
 import { SITE_URL, createSeoHead } from '../../seo'
+import { LessonPlayer } from '../../components/LessonPlayer'
+import { getConsonantsLesson } from '../../data/hangulLessonData'
 
 const VALID_LOCALES = new Set<string>(['en', 'nl'])
 export const Route = createFileRoute('/$locale/$slug')({
@@ -61,6 +63,7 @@ function LocaleSync({ locale }: { locale: Locale }) {
 
 function ContentPage() {
   const { locale, slug } = Route.useParams()
+  const [isPlaying, setIsPlaying] = useState(false)
 
   let result
   try {
@@ -75,14 +78,48 @@ function ContentPage() {
     ? null
     : CONTENT_ARTWORK[slug]
 
+  const hasInteractiveLesson = slug === 'consonants'
+
   return (
-    <div className="space-y-10 max-w-3xl mx-auto">
-      <LocaleSync locale={locale as Locale} />
-      {result.fallback && <FallbackBanner slug={slug} />}
-      {artwork && <PageArtwork {...artwork} />}
-      <FlagGate flag={meta.flag}>
-        <MDXContent components={MDX_COMPONENTS as Record<string, unknown>} />
-      </FlagGate>
-    </div>
+    <>
+      {isPlaying && hasInteractiveLesson && (
+        <LessonPlayer 
+          title={meta.title}
+          slides={getConsonantsLesson(locale as Locale)}
+          onClose={() => setIsPlaying(false)}
+          onComplete={() => setIsPlaying(false)}
+        />
+      )}
+      
+      <div className="space-y-10 max-w-3xl mx-auto">
+        <LocaleSync locale={locale as Locale} />
+        {result.fallback && <FallbackBanner slug={slug} />}
+        {artwork && <PageArtwork {...artwork} />}
+        
+        {hasInteractiveLesson && (
+          <div className="bg-[var(--c-surface)] border border-[var(--c-border-card)] rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+            <div>
+              <h2 className="text-xl font-black text-[var(--c-1)]">
+                {locale === 'en' ? 'Interactive Lesson Available' : 'Interactieve Les Beschikbaar'}
+              </h2>
+              <p className="text-sm text-[var(--c-3)] mt-1">
+                {locale === 'en' ? 'Learn the characters with flashcards, audio, and quizzes.' : 'Leer de karakters met flashcards, audio en quizzen.'}
+              </p>
+            </div>
+            <button 
+              onClick={() => setIsPlaying(true)}
+              className="shrink-0 px-6 py-3 rounded-xl font-black transition-all hover:scale-105"
+              style={{ background: 'var(--c-accent)', color: '#fff', boxShadow: '0 4px 14px 0 rgba(var(--c-accent-rgb), 0.39)' }}
+            >
+              {locale === 'en' ? 'Start Lesson' : 'Start Les'}
+            </button>
+          </div>
+        )}
+
+        <FlagGate flag={meta.flag}>
+          <MDXContent components={MDX_COMPONENTS as Record<string, unknown>} />
+        </FlagGate>
+      </div>
+    </>
   )
 }

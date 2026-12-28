@@ -66,11 +66,11 @@ describe('useSpacedRepetition hook', () => {
     act(() => { api().record('card-1', true) })
 
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')
-    expect(stored).toMatchObject({ 'card-1': { correct: 1, incorrect: 0 } })
+    expect(stored).toMatchObject({ 'card-1': { recognition: { correct: 1, incorrect: 0 } } })
     cleanup()
   })
 
-  it('loads persisted stats from localStorage on mount', () => {
+  it('loads legacy persisted stats from localStorage on mount', () => {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({ 'card-1': { correct: 3, incorrect: 1 } }),
@@ -79,6 +79,18 @@ describe('useSpacedRepetition hook', () => {
     const { api, cleanup } = renderHook()
 
     expect(api().getStats('card-1')).toEqual({ correct: 3, incorrect: 1 })
+    cleanup()
+  })
+
+  it('tracks skills independently', () => {
+    const { api, cleanup } = renderHook()
+
+    act(() => { api().record('card-1', true, 'mnemonic') })
+    act(() => { api().record('card-1', false, 'listening') })
+
+    expect(api().getStats('card-1', 'mnemonic')).toEqual({ correct: 1, incorrect: 0 })
+    expect(api().getStats('card-1', 'listening')).toEqual({ correct: 0, incorrect: 1 })
+    expect(api().getStats('card-1')).toEqual({ correct: 0, incorrect: 0 })
     cleanup()
   })
 

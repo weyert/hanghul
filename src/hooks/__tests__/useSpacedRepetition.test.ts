@@ -17,9 +17,9 @@ describe('spaced repetition helpers', () => {
 
   it('weights new and unattempted cards higher than mastered cards', () => {
     const stats = {
-      mastered: { correct: 10, incorrect: 0 },
-      missed: { correct: 1, incorrect: 3 },
-      unattempted: { correct: 0, incorrect: 0 },
+      mastered: { recognition: { correct: 10, incorrect: 0 } },
+      missed: { recognition: { correct: 1, incorrect: 3 } },
+      unattempted: { recognition: { correct: 0, incorrect: 0 } },
     }
 
     expect(cardWeight('new-card', stats)).toBe(2)
@@ -31,8 +31,8 @@ describe('spaced repetition helpers', () => {
   it('picks according to cumulative weighted ranges', () => {
     const pool = [{ id: 'new' }, { id: 'mastered' }, { id: 'missed' }]
     const stats = {
-      mastered: { correct: 10, incorrect: 0 },
-      missed: { correct: 0, incorrect: 1 },
+      mastered: { recognition: { correct: 10, incorrect: 0 } },
+      missed: { recognition: { correct: 0, incorrect: 1 } },
     }
 
     expect(weightedPick(pool, stats, () => 0)).toEqual({ id: 'new' })

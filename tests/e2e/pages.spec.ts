@@ -36,8 +36,8 @@ const primaryRoutes = [
 const expandedRoutes = [
   {
     path: '/learn',
-    heading: 'Guided Lessons',
-    expectedText: ['Meet each character, then test it', 'See it. Hear it. Test it.', 'Start Learning'],
+    heading: 'Level 0: Hangul alphabet',
+    expectedText: ['Learn Korean letters and syllable blocks', 'Shape first, then sound', 'Start day'],
   },
   {
     path: '/blocks',
@@ -128,16 +128,22 @@ test.describe('page content', () => {
 test.describe('navigation', () => {
   test('desktop header links route to the main pages', async ({ page }) => {
     await page.goto('/')
+    await page.waitForLoadState('networkidle')
 
-    await page.getByRole('navigation').getByRole('link', { name: 'Consonants' }).click()
+    const nav = page.getByRole('navigation')
+
+    await nav.getByRole('button', { name: 'Course' }).click()
+    await nav.getByRole('link', { name: 'Consonants' }).click()
     await expect(page).toHaveURL('/en/consonants')
     await expect(page.getByRole('heading', { level: 1, name: 'Consonants' })).toBeVisible()
 
-    await page.getByRole('navigation').getByRole('link', { name: 'Vowels' }).click()
+    await nav.getByRole('button', { name: 'Course' }).click()
+    await nav.getByRole('link', { name: 'Vowels' }).click()
     await expect(page).toHaveURL('/en/vowels')
     await expect(page.getByRole('heading', { level: 1, name: 'Vowels' })).toBeVisible()
 
-    await page.getByRole('navigation').getByRole('link', { name: 'Quiz' }).click()
+    await nav.getByRole('button', { name: 'Practice' }).click()
+    await nav.getByRole('link', { name: 'Quiz' }).click()
     await expect(page).toHaveURL('/en/quiz')
     await expect(page.getByRole('heading', { level: 1, name: 'Quiz' })).toBeVisible()
   })
@@ -162,10 +168,10 @@ test.describe('app controls', () => {
     await page.goto('/')
     await page.waitForLoadState('networkidle')
 
-    await page.getByRole('button', { name: 'NL' }).click()
+    await page.getByRole('button', { name: 'NL', exact: true }).click()
     await expect(page.locator('html')).toHaveAttribute('lang', 'nl')
 
-    await page.getByRole('button', { name: 'EN' }).click()
+    await page.getByRole('button', { name: 'EN', exact: true }).click()
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   })
 
