@@ -40,7 +40,7 @@ test.describe('quiz mode picker', () => {
     await expect(page.getByRole('button', { name: /^한글\s*All/ })).toContainText('40 characters')
 
     await expect(page.getByText('More Modes')).toBeVisible()
-    await expect(page.getByRole('button', { name: /Audio Contrast/ })).toContainText('pick the sound you hear')
+    await expect(page.getByRole('button', { name: /Audio Contrast/ })).toContainText('Pick the sound you hear')
     await expect(page.getByRole('button', { name: /Listen/ })).toContainText('Hear a sound')
     await expect(page.getByRole('button', { name: /Vocabulary/ })).toContainText('Korean word')
     await expect(page.getByRole('button', { name: /Mixed/ })).toContainText('Characters + vocabulary')

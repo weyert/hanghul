@@ -16,7 +16,10 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   webServer: {
-    command: `pnpm dev --host 127.0.0.1 --port ${PORT}`,
+    // The dev server can hang on requests that arrive while Nitro is starting.
+    command: process.env.CI
+      ? 'pnpm build && pnpm start'
+      : `pnpm dev --host 127.0.0.1 --port ${PORT}`,
     url: `http://127.0.0.1:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
