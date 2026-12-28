@@ -62,7 +62,7 @@ const POLITENESS_LABELS = {
   },
 } satisfies Record<'en' | 'nl', Record<NonNullable<VocabEntry['politeness']>, string>>
 
-function PhraseRow({ entry, accent, language }: { entry: VocabEntry; accent: string; language: 'en' | 'nl' }) {
+function PhraseRow({ entry, accent, language, showQuantity = false }: { entry: VocabEntry; accent: string; language: 'en' | 'nl'; showQuantity?: boolean }) {
   const c = ACCENT_COLORS[accent]
   return (
     <tr
@@ -89,6 +89,22 @@ function PhraseRow({ entry, accent, language }: { entry: VocabEntry; accent: str
       </td>
       <td className="px-4 py-3 text-sm font-semibold" style={{ color: c.text }}>{entry.romanized}</td>
       <td className="px-4 py-3 text-sm" style={{ color: 'var(--c-3)' }}>{getVocabMeaning(entry, language)}</td>
+      {showQuantity && (
+        <td className="px-4 py-3 text-sm">
+          {entry.quantityExample ? (
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="korean-text font-bold" style={{ color: 'var(--c-1)' }}>{entry.quantityExample.korean}</span>
+                <SpeakButton text={entry.quantityExample.korean} size="sm" />
+              </div>
+              <p className="text-xs font-mono" style={{ color: c.text }}>{entry.quantityExample.romanized}</p>
+              <p className="text-xs" style={{ color: 'var(--c-4)' }}>{language === 'nl' ? entry.quantityExample.meaningNl : entry.quantityExample.meaning}</p>
+            </div>
+          ) : (
+            <span style={{ color: 'var(--c-4)' }}>—</span>
+          )}
+        </td>
+      )}
     </tr>
   )
 }
@@ -112,6 +128,7 @@ export function VocabularyPage() {
         korean: 'Koreaans',
         romanization: 'Romanisering',
         meaning: 'Betekenis',
+        quantity: 'Hoeveelheid',
       }
     : {
         disabled: 'This feature is not enabled.',
@@ -124,6 +141,7 @@ export function VocabularyPage() {
         korean: 'Korean',
         romanization: 'Romanization',
         meaning: 'Meaning',
+        quantity: 'Quantity',
       }
 
   if (!enabled) {
@@ -243,13 +261,16 @@ export function VocabularyPage() {
                       <th className="text-left px-4 py-2.5 text-xs font-bold text-zinc-600 uppercase tracking-wide">{copy.korean}</th>
                       <th className="text-left px-4 py-2.5 text-xs font-bold text-zinc-600 uppercase tracking-wide">{copy.romanization}</th>
                       <th className="text-left px-4 py-2.5 text-xs font-bold text-zinc-600 uppercase tracking-wide">{copy.meaning}</th>
+                      {cat.entries.some(entry => entry.quantityExample) && (
+                        <th className="text-left px-4 py-2.5 text-xs font-bold text-zinc-600 uppercase tracking-wide">{copy.quantity}</th>
+                      )}
                     </tr>
                   </thead>
                   <tbody>
                     {cat.entries.map((e) => {
                       const displayKorean = (showConjugated && e.politeForm) ? e.politeForm : e.korean
                       return (
-                        <PhraseRow key={e.id} entry={{ ...e, korean: displayKorean }} accent={cat.accent} language={language} />
+                        <PhraseRow key={e.id} entry={{ ...e, korean: displayKorean }} accent={cat.accent} language={language} showQuantity={cat.entries.some(entry => entry.quantityExample)} />
                       )
                     })}
                   </tbody>

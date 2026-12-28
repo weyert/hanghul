@@ -39,11 +39,39 @@ test.describe('quiz mode picker', () => {
     await expect(page.getByRole('button', { name: /Vowels/ })).toContainText('21 characters')
     await expect(page.getByRole('button', { name: /^한글\s*All/ })).toContainText('40 characters')
 
+    await expect(page.getByText('Memory', { exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: /Memory Bridges/ })).toContainText('pick the character')
+    await expect(page.getByRole('button', { name: /Confusion Drills/ })).toContainText('Practice characters')
+
     await expect(page.getByText('More Modes')).toBeVisible()
-    await expect(page.getByRole('button', { name: /Audio Contrast/ })).toContainText('pick the sound you hear')
+    await expect(page.getByRole('button', { name: /Audio Contrast/ })).toContainText('Pick the sound you hear')
     await expect(page.getByRole('button', { name: /Listen/ })).toContainText('Hear a sound')
     await expect(page.getByRole('button', { name: /Vocabulary/ })).toContainText('Korean word')
     await expect(page.getByRole('button', { name: /Mixed/ })).toContainText('Characters + vocabulary')
+  })
+
+  test('mnemonic mode loads a memory bridge question with Hangul options', async ({ page }) => {
+    await openQuiz(page)
+    await startMode(page, /Memory Bridges/)
+
+    await expect(page.getByText('Which character matches this memory bridge?')).toBeVisible()
+    await expect(page.getByText('Shape:')).toBeVisible()
+    await expect(page.getByText('Sound:')).toBeVisible()
+    const options = await optionTexts(page)
+    expect(options).toHaveLength(4)
+    expect(options.every((option) => allHangulCharacters.has(option))).toBe(true)
+  })
+
+  test('confusion mode loads a focused character question', async ({ page }) => {
+    await openQuiz(page)
+    await startMode(page, /Confusion Drills/)
+
+    await expect(page.getByText('Which character is this?')).toBeVisible()
+    await expect(page.getByText('Confusion set:')).toBeVisible()
+    const options = await optionTexts(page)
+    expect(options.length).toBeGreaterThanOrEqual(2)
+    expect(options.length).toBeLessThanOrEqual(3)
+    expect(options.every((option) => allRomanizations.has(option))).toBe(true)
   })
 })
 

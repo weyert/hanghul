@@ -2,17 +2,19 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useState, useCallback, useEffect } from 'react'
 import { useBooleanFlagValue } from '@openfeature/react-sdk'
 import { FLAGS } from '../flags'
-import { consonants, vowels, allCharacters } from '../data/hangul'
+import { consonants, vowels, allCharacters, getHangulMnemonic } from '../data/hangul'
 import type { HangulCharacter } from '../data/hangul'
 import { QUIZ_VOCAB, getVocabMeaning } from '../data/vocabulary'
 import type { VocabEntry } from '../data/vocabulary'
 import { useLanguage } from '../contexts/LanguageContext'
 import { SpeakButton } from '../components/SpeakButton'
+import { MnemonicCard } from '../components/MnemonicCard'
 import { useSpeech } from '../hooks/useSpeech'
 import { useSpacedRepetition } from '../hooks/useSpacedRepetition'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { PronunciationModel } from '../components/PronunciationModel'
 import { getWrongAnswerHint } from '../data/beginnerContent'
+import { CONFUSION_SETS, getConfusionSetCharacters, getConfusionSetForCharacter } from '../data/confusionSets'
 import { PageArtwork } from '../components/PageArtwork'
 import { createSeoHead } from '../seo'
 
@@ -37,7 +39,7 @@ export const Route = createFileRoute('/quiz')({
 
 const QUIZ_LENGTH = 10
 
-type QuizMode = 'consonants' | 'vowels' | 'all' | 'listen' | 'words' | 'mixed' | 'audio-contrast'
+type QuizMode = 'consonants' | 'vowels' | 'all' | 'mnemonics' | 'confusions' | 'listen' | 'words' | 'mixed' | 'audio-contrast'
 
 interface Question    { correct: HangulCharacter; options: HangulCharacter[] }
 interface WordQuestion { correct: VocabEntry;       options: VocabEntry[] }
@@ -61,6 +63,13 @@ function buildContrastQuestion(): Question {
   return { correct, options: shuffle(set) }
 }
 
+function buildConfusionQuestion(): Question {
+  const set = CONFUSION_SETS[Math.floor(Math.random() * CONFUSION_SETS.length)]
+  const options = getConfusionSetCharacters(set)
+  const correct = options[Math.floor(Math.random() * options.length)]
+  return { correct, options: shuffle(options) }
+}
+
 function buildQuestion(pool: HangulCharacter[], pick: (pool: HangulCharacter[]) => HangulCharacter): Question {
   const correct = pick(pool)
   const wrongs = shuffle(pool.filter((c) => c.id !== correct.id)).slice(0, 3)
@@ -73,7 +82,7 @@ function buildWordQuestion(pickFn?: (pool: VocabEntry[]) => VocabEntry): WordQue
   return { correct, options: shuffle([...wrongs, correct]) }
 }
 
-function getCharPool(mode: 'consonants' | 'vowels' | 'all' | 'listen'): HangulCharacter[] {
+function getCharPool(mode: 'consonants' | 'vowels' | 'all' | 'listen' | 'mnemonics'): HangulCharacter[] {
   if (mode === 'consonants') return consonants
   if (mode === 'vowels') return vowels
   return allCharacters
@@ -190,9 +199,13 @@ export function QuizPage() {
         consonants: 'Medeklinkers',
         vowels: 'Klinkers',
         all: 'Alles',
+        mnemonics: 'Ezelsbruggetjes',
+        confusions: 'Verwar-drills',
         characters19: '19 tekens',
         characters21: '21 tekens',
         characters40: '40 tekens',
+        mnemonicCount: 'Vorm en klank → kies het teken',
+        confusionCount: 'Oefen tekens die op elkaar lijken',
         moreModes: 'Meer modi',
         audioContrast: 'Audiocontrast',
         audioContrastCount: 'ㄱ/ㅋ/ㄲ enz. Kies de klank die je hoort',
@@ -228,6 +241,9 @@ export function QuizPage() {
         replay: 'Tik om opnieuw af te spelen',
         koreanName: '이름? Koreaanse naam',
         romanization: 'Romanisering?',
+        memoryBridge: 'Welk teken past bij dit ezelsbruggetje?',
+        confusionPrompt: 'Welk teken is dit?',
+        confusionHint: 'Verwar-set',
         thatIs: 'Dat is',
         called: 'Het heet',
         answerIs: 'Het antwoord is',
@@ -244,9 +260,13 @@ export function QuizPage() {
         consonants: 'Consonants',
         vowels: 'Vowels',
         all: 'All',
+        mnemonics: 'Memory Bridges',
+        confusions: 'Confusion Drills',
         characters19: '19 characters',
         characters21: '21 characters',
         characters40: '40 characters',
+        mnemonicCount: 'Shape and sound → pick the character',
+        confusionCount: 'Practice characters that blur together',
         moreModes: 'More Modes',
         audioContrast: 'Audio Contrast',
         audioContrastCount: 'ㄱ/ㅋ/ㄲ etc. Pick the sound you hear',
@@ -282,6 +302,9 @@ export function QuizPage() {
         replay: 'Tap to replay',
         koreanName: '이름? Korean name',
         romanization: 'Romanization?',
+        memoryBridge: 'Which character matches this memory bridge?',
+        confusionPrompt: 'Which character is this?',
+        confusionHint: 'Confusion set',
         thatIs: 'That is',
         called: "It's called",
         answerIs: 'The answer is',
@@ -296,6 +319,11 @@ export function QuizPage() {
 
   const pickFn = useCallback(
     (pool: HangulCharacter[]) => (srEnabled ? pick(pool) : pool[Math.floor(Math.random() * pool.length)]),
+    [srEnabled, pick],
+  )
+
+  const mnemonicPickFn = useCallback(
+    (pool: HangulCharacter[]) => (srEnabled ? pick(pool, 'mnemonic') : pool[Math.floor(Math.random() * pool.length)]),
     [srEnabled, pick],
   )
 
@@ -319,6 +347,12 @@ export function QuizPage() {
     if (m === 'audio-contrast') {
       setQuestion(buildContrastQuestion())
       setWordQuestion(null)
+    } else if (m === 'confusions') {
+      setQuestion(buildConfusionQuestion())
+      setWordQuestion(null)
+    } else if (m === 'mnemonics') {
+      setQuestion(buildQuestion(customPool ?? allCharacters, mnemonicPickFn))
+      setWordQuestion(null)
     } else if (m === 'words') {
       setQuestion(null)
       setWordQuestion(buildWordQuestion(srEnabled ? wordPickFn : undefined))
@@ -329,7 +363,7 @@ export function QuizPage() {
       setQuestion(buildQuestion(customPool ?? getCharPool(m), pickFn))
       setWordQuestion(null)
     }
-  }, [pickFn, srEnabled, wordPickFn, track])
+  }, [pickFn, mnemonicPickFn, srEnabled, wordPickFn, track])
 
   const handleSelect = (id: string) => {
     if (selected !== null) return
@@ -356,8 +390,10 @@ export function QuizPage() {
       }
     }
     if (srEnabled) {
-      if (question) record(question.correct.id, correct)
-      else if (wordQuestion) record(wordQuestion.correct.id, correct)
+      if (question) {
+        const skill = mode === 'mnemonics' ? 'mnemonic' : mode === 'listen' || mode === 'audio-contrast' ? 'listening' : 'recognition'
+        record(question.correct.id, correct, skill)
+      } else if (wordQuestion) record(wordQuestion.correct.id, correct, 'vocabulary')
     }
   }
 
@@ -371,6 +407,10 @@ export function QuizPage() {
       setWordQuestion(buildWordQuestion(srEnabled ? wordPickFn : undefined))
     } else if (mode === 'audio-contrast') {
       setQuestion(buildContrastQuestion())
+    } else if (mode === 'confusions') {
+      setQuestion(buildConfusionQuestion())
+    } else if (mode === 'mnemonics') {
+      setQuestion(buildQuestion(activePool ?? allCharacters, mnemonicPickFn))
     } else if (mode === 'mixed') {
       const nextIsWord = nextNum % 3 === 0
       setMixedIsWord(nextIsWord)
@@ -384,7 +424,7 @@ export function QuizPage() {
     } else {
       setQuestion(buildQuestion(activePool ?? getCharPool(mode), pickFn))
     }
-  }, [mode, questionNumber, pickFn, srEnabled, wordPickFn, activePool])
+  }, [mode, questionNumber, pickFn, mnemonicPickFn, srEnabled, wordPickFn, activePool])
 
   /* ── Mode selection ──────────────────────────────────── */
   if (!mode) {
@@ -430,6 +470,30 @@ export function QuizPage() {
             <ModeCard mode="consonants" label={copy.consonants} subLabel="자음" count={copy.characters19} char="ㄱㄴㄷ" onStart={startQuiz} />
             <ModeCard mode="vowels"     label={copy.vowels}     subLabel="모음" count={copy.characters21} char="ㅏㅓㅗ" onStart={startQuiz} />
             <ModeCard mode="all"        label={copy.all}        subLabel="전체" count={copy.characters40} char="한글"   onStart={startQuiz} />
+          </div>
+        </div>
+
+        <div>
+          <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: 'var(--c-3)' }}>
+            {language === 'nl' ? 'Geheugen' : 'Memory'}
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <ModeCard
+              mode="mnemonics"
+              label={copy.mnemonics}
+              subLabel={language === 'nl' ? 'Ezelsbrug' : 'Bridge'}
+              count={copy.mnemonicCount}
+              char="ㅁ→m"
+              onStart={startQuiz}
+            />
+            <ModeCard
+              mode="confusions"
+              label={copy.confusions}
+              subLabel={language === 'nl' ? 'Niet meer gokken' : 'Stop guessing'}
+              count={copy.confusionCount}
+              char="ㅗ vs ㅜ"
+              onStart={startQuiz}
+            />
           </div>
         </div>
 
@@ -642,9 +706,13 @@ export function QuizPage() {
 
   const isAnswered = selected !== null
   const isCorrect  = selected === question.correct.id
-  const stats      = srEnabled ? getStats(question.correct.id) : null
+  const isMnemonic = mode === 'mnemonics'
+  const isConfusion = mode === 'confusions'
   const isListen   = mode === 'listen' || mode === 'audio-contrast'
+  const stats      = srEnabled ? getStats(question.correct.id, isMnemonic ? 'mnemonic' : isListen ? 'listening' : 'recognition') : null
   const wrongHint  = wrongHintsEnabled && isAnswered && !isCorrect ? getWrongAnswerHint(question.correct.id) : null
+  const mnemonic   = getHangulMnemonic(question.correct, language)
+  const confusionSet = getConfusionSetForCharacter(question.correct.id)
 
   /* ── Listen / character quiz ─────────────────────────── */
   return (
@@ -686,6 +754,35 @@ export function QuizPage() {
               <p className="text-xs text-zinc-600">{copy.replay}</p>
             </div>
           </>
+        ) : isMnemonic ? (
+          <div className="space-y-5 text-left">
+            <p className="text-xs text-zinc-600 uppercase tracking-widest font-bold text-center">{copy.memoryBridge}</p>
+            <div className="rounded-xl p-4 space-y-3" style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border-card)' }}>
+              <p className="text-sm leading-relaxed" style={{ color: 'var(--c-2)' }}>
+                <span className="font-bold" style={{ color: 'var(--c-accent-text)' }}>{language === 'nl' ? 'Vorm:' : 'Shape:'}</span>{' '}
+                {mnemonic.shape}
+              </p>
+              <p className="text-sm leading-relaxed" style={{ color: 'var(--c-2)' }}>
+                <span className="font-bold" style={{ color: 'var(--c-accent-text)' }}>{language === 'nl' ? 'Klank:' : 'Sound:'}</span>{' '}
+                {mnemonic.sound}
+              </p>
+            </div>
+          </div>
+        ) : isConfusion ? (
+          <>
+            <p className="text-xs text-zinc-600 uppercase tracking-widest mb-5 font-bold">
+              {copy.confusionPrompt}
+            </p>
+            <div className="korean-serif font-black leading-none" style={{ fontSize: 'clamp(5rem, 18vw, 9rem)', color: 'var(--c-1)' }}>
+              {question.correct.char}
+            </div>
+            {confusionSet && (
+              <div className="mt-5 rounded-xl p-3 text-sm" style={{ background: 'var(--c-surface)', border: '1px solid var(--c-border-card)', color: 'var(--c-2)' }}>
+                <strong style={{ color: 'var(--c-accent-text)' }}>{copy.confusionHint}:</strong>{' '}
+                {confusionSet.hint[language]}
+              </div>
+            )}
+          </>
         ) : (
           <>
             <p className="text-xs text-zinc-600 uppercase tracking-widest mb-5 font-bold">
@@ -723,8 +820,10 @@ export function QuizPage() {
           return (
             <button key={option.id} className={cls} style={style}
               onClick={() => handleSelect(option.id)} disabled={isAnswered}>
-              {isListen ? (
+              {isListen || isMnemonic ? (
                 <span className="text-2xl korean-text">{option.char}</span>
+              ) : isConfusion ? (
+                <span className="text-base">{option.romanization}</span>
               ) : hangulFirst ? (
                 <span className="text-xl korean-text font-black">{koreanName(option)}</span>
               ) : (
@@ -746,15 +845,20 @@ export function QuizPage() {
               <div className="text-center">
                 <p className="font-bold text-[var(--c-vowel-text)]">{copy.correct}</p>
                 {/* Feature 5: memory tip on correct answers */}
-                {correctTipEnabled && !isListen && (
+                {correctTipEnabled && !isListen && !isMnemonic && !isConfusion && (
                   <TipToggle char={question.correct} language={language} />
+                )}
+                {correctTipEnabled && (isMnemonic || isConfusion) && (
+                  <div className="mt-3">
+                    <MnemonicCard char={question.correct} language={language} compact />
+                  </div>
                 )}
               </div>
             ) : (
               <div className="space-y-1 text-center">
                 <div className="flex items-center justify-center gap-2 flex-wrap">
                   <p className="font-bold text-red-400">
-                    {isListen
+                    {isListen || isMnemonic
                       ? <>{copy.thatIs} <strong className="text-red-300 korean-text text-xl">{question.correct.char}</strong> ({question.correct.romanization})</>
                       : hangulFirst
                       ? <>{copy.called} <strong className="text-red-300 korean-text text-xl">{koreanName(question.correct)}</strong></>
@@ -763,7 +867,9 @@ export function QuizPage() {
                   </p>
                   <SpeakButton text={question.correct.char} size="sm" className="text-red-500 hover:text-red-300" />
                 </div>
-                <p className="text-xs text-red-500/80">{question.correct.descriptions[language]}</p>
+                <div className="mt-3">
+                  <MnemonicCard char={question.correct} language={language} compact />
+                </div>
               </div>
             )}
           </div>

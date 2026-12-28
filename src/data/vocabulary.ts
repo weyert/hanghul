@@ -3,6 +3,12 @@ export interface VocabEntry {
   korean: string
   romanized: string
   meaning: string
+  quantityExample?: {
+    korean: string
+    romanized: string
+    meaning: string
+    meaningNl: string
+  }
   quizzable?: boolean
   politeness?: 'polite' | 'formal' | 'casual'
   politeForm?: string
@@ -82,7 +88,7 @@ export const VOCAB_CATEGORIES: VocabCategory[] = [
   {
     id: 'food', label: 'Food & Drink', korean: '음식', accent: 'orange',
     entries: [
-      { id: 'mul',         korean: '물',       romanized: 'mul',          meaning: 'Water',          quizzable: true },
+      { id: 'mul',         korean: '물',       romanized: 'mul',          meaning: 'Water',          quizzable: true, quantityExample: { korean: '물 한 병', romanized: 'mul han byeong', meaning: 'one bottle of water', meaningNl: 'één fles water' } },
       { id: 'bap',         korean: '밥',       romanized: 'bap',          meaning: 'Rice / Meal',    quizzable: true },
       { id: 'kimchi',      korean: '김치',     romanized: 'gim-chi',      meaning: 'Kimchi',         quizzable: true },
       { id: 'bulgogi',     korean: '불고기',   romanized: 'bul-go-gi',    meaning: 'Bulgogi (beef)', quizzable: true },
@@ -90,10 +96,11 @@ export const VOCAB_CATEGORIES: VocabCategory[] = [
       { id: 'bibimbap',    korean: '비빔밥',   romanized: 'bi-bim-bap',   meaning: 'Bibimbap',       quizzable: true },
       { id: 'naengmyeon',  korean: '냉면',     romanized: 'naeng-myeon',  meaning: 'Cold noodles',   quizzable: true },
       { id: 'tteokbokki',  korean: '떡볶이',   romanized: 'tteok-bok-gi', meaning: 'Spicy rice cakes', quizzable: true },
-      { id: 'maekju',      korean: '맥주',     romanized: 'maek-ju',      meaning: 'Beer',           quizzable: true },
-      { id: 'soju',        korean: '소주',     romanized: 'so-ju',        meaning: 'Soju',           quizzable: true },
-      { id: 'cha',         korean: '차',       romanized: 'cha',          meaning: 'Tea',            quizzable: true },
-      { id: 'kopi',        korean: '커피',     romanized: 'keo-pi',       meaning: 'Coffee',         quizzable: true },
+      { id: 'maekju',      korean: '맥주',     romanized: 'maek-ju',      meaning: 'Beer',           quizzable: true, quantityExample: { korean: '맥주 두 잔', romanized: 'maek-ju du jan', meaning: 'two glasses of beer', meaningNl: 'twee glazen bier' } },
+      { id: 'soju',        korean: '소주',     romanized: 'so-ju',        meaning: 'Soju',           quizzable: true, quantityExample: { korean: '소주 한 병', romanized: 'so-ju han byeong', meaning: 'one bottle of soju', meaningNl: 'één fles soju' } },
+      { id: 'kolla',       korean: '콜라',     romanized: 'kol-la',       meaning: 'Cola',           quizzable: true, quantityExample: { korean: '콜라 한 잔', romanized: 'kol-la han jan', meaning: 'one glass of cola', meaningNl: 'één glas cola' } },
+      { id: 'cha',         korean: '차',       romanized: 'cha',          meaning: 'Tea',            quizzable: true, quantityExample: { korean: '차 한 잔', romanized: 'cha han jan', meaning: 'one cup of tea', meaningNl: 'één kop thee' } },
+      { id: 'kopi',        korean: '커피',     romanized: 'keo-pi',       meaning: 'Coffee',         quizzable: true, quantityExample: { korean: '커피 한 잔', romanized: 'keo-pi han jan', meaning: 'one cup of coffee', meaningNl: 'één kop koffie' } },
       { id: 'masisseoyo',  korean: '맛있어요', romanized: 'ma-si-sseo-yo',meaning: 'It is delicious' },
       { id: 'gyesanhae',   korean: '계산해 주세요', romanized: 'gye-san-hae ju-se-yo', meaning: 'Check, please' },
       { id: 'maepji',      korean: '맵지 않게', romanized: 'maep-ji an-ke', meaning: 'Not too spicy' },

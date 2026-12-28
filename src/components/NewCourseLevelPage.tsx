@@ -1,200 +1,295 @@
-/**
- * NEW COURSE LEVEL PAGE - Tab-Based Architecture
- *
- * Clean hierarchical navigation:
- * - Horizontal week tabs at top
- * - Horizontal day tabs below weeks
- * - Lesson cards in grid (easy to scan all lessons for a day)
- * - Full-width lesson content below
- *
- * This eliminates clutter and puts content first.
- */
-
 import { Link } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
 import { SpeakButton } from './SpeakButton'
 import { useLanguage } from '../contexts/LanguageContext'
-import type { CourseLevel, CourseLesson, CoursePhrase } from '../data/courseTypes'
+import type { CourseDay, CourseLesson, CourseLevel, CoursePhrase, CourseWeek } from '../data/courseTypes'
 import { localePath } from '../utils/localizedRoutes'
 
 interface NewCourseLevelPageProps {
   level: CourseLevel
 }
 
+interface LessonPosition {
+  lesson: CourseLesson
+  week: CourseWeek
+  day: CourseDay
+  dayIndex: number
+  lessonIndex: number
+  globalIndex: number
+}
+
+function extractHangulTokens(value: string) {
+  const matches = value.match(/[\u3131-\u318e\uac00-\ud7af]+/g) || []
+  return Array.from(new Set(matches)).slice(0, 8)
+}
+
+function localizedValue(value: string | Record<'en' | 'nl', string>, language: 'en' | 'nl') {
+  return typeof value === 'string' ? value : value[language]
+}
+
+function getLessonFocus(lesson: CourseLesson, phrases: CoursePhrase[]) {
+  const dialogueLine = lesson.content.modelDialogue?.find(line => line.korean.trim().length > 0)
+  if (dialogueLine) return dialogueLine.korean
+
+  if (phrases.length > 0) {
+    return phrases.map(phrase => phrase.korean).slice(0, 6).join('  ')
+  }
+
+  const vocabularyItems = lesson.content.vocabularyGroups?.flatMap(group => group.items) || []
+  if (vocabularyItems.length > 0) {
+    return vocabularyItems.map(item => item.korean).slice(0, 6).join('  ')
+  }
+
+  for (const pattern of lesson.content.pattern || []) {
+    const exampleTokens = pattern.examples?.flatMap(example => extractHangulTokens(example.korean)) || []
+    const structureTokens = extractHangulTokens(localizedValue(pattern.structure, 'en'))
+    const tokens = [...exampleTokens, ...structureTokens]
+    if (tokens.length > 0) return tokens.slice(0, 8).join('  ')
+  }
+
+  for (const practice of lesson.content.guidedPractice || []) {
+    const tokens = [
+      ...extractHangulTokens(practice.prompt.en),
+      ...extractHangulTokens(practice.prompt.nl),
+      ...extractHangulTokens(practice.sampleAnswer.en),
+      ...extractHangulTokens(practice.sampleAnswer.nl),
+    ]
+    if (tokens.length > 0) return Array.from(new Set(tokens)).slice(0, 8).join('  ')
+  }
+
+  for (const checkpoint of lesson.content.successCheckpoints || []) {
+    const tokens = [
+      ...extractHangulTokens(checkpoint.criterion.en),
+      ...extractHangulTokens(checkpoint.criterion.nl),
+      ...extractHangulTokens(checkpoint.howToVerify.en),
+      ...extractHangulTokens(checkpoint.howToVerify.nl),
+    ]
+    if (tokens.length > 0) return Array.from(new Set(tokens)).slice(0, 8).join('  ')
+  }
+
+  return '한글'
+}
+
+function getPracticeRoute(tool: CourseLesson['practice'][number]['tool']) {
+  if (tool === 'contrast-drills') return '/quiz'
+  return `/${tool}`
+}
+
 export function NewCourseLevelPage({ level }: NewCourseLevelPageProps) {
   const { language } = useLanguage()
-
-  // State management
   const [activeWeek, setActiveWeek] = useState(1)
   const [activeDay, setActiveDay] = useState(0)
   const [activeLessonId, setActiveLessonId] = useState<string | null>(null)
   const [showAnswer, setShowAnswer] = useState(false)
-  const [showMistakes, setShowMistakes] = useState(false)
-  const [showVocabulary, setShowVocabulary] = useState(false)
 
-  // Localized copy
   const copy = language === 'nl'
     ? {
         week: 'Week',
         day: 'Dag',
         lesson: 'Les',
+        mission: 'Missie',
+        today: 'Vandaag',
+        courseMap: 'Cursusoverzicht',
+        weekPlan: 'Weekplan',
+        weekLessons: 'Lessen deze week',
+        lessonProgress: 'Les',
         learn: 'Leer',
-        concept: 'Concept',
-        whyItMatters: 'Waarom het uitmaakt',
         modelDialogue: 'Modeldialoog',
+        listenRead: 'Luister en lees',
         pattern: 'Patroon',
         vocabulary: 'Woordenschat',
         guidedPractice: 'Begeleide oefening',
         sampleAnswer: 'Voorbeeldantwoord',
         commonMistakes: 'Veelvoorkomende fouten',
-        successCheckpoints: 'Succeskriterium',
+        successCheckpoints: 'Succescriteria',
         practice: 'Oefening',
         optional: 'Optioneel',
-        required: 'Vereist',
         showMore: 'Meer tonen',
         showLess: 'Minder tonen',
         milestone: 'Mijlpaal',
-        earned: 'Behaald',
-        outcomes: 'Doelstellingen',
         previous: 'Vorige',
         next: 'Volgende',
+        progress: 'Voortgang',
+        focusLine: 'Koreaans focuspunt',
+        objectives: 'Doelen',
+        keyPhrases: 'Kernzinnen',
+        sayIt: 'Uitspraak',
+        whenUse: 'Wanneer gebruiken',
+        primaryAction: 'Probeer de oefening',
+        reviewLesson: 'Bekijk de les',
+        complete: 'voltooid',
+        lessonCount: 'lessen',
       }
     : {
         week: 'Week',
         day: 'Day',
         lesson: 'Lesson',
+        mission: 'Mission',
+        today: 'Today',
+        courseMap: 'Course map',
+        weekPlan: 'Week plan',
+        weekLessons: 'This week\'s lessons',
+        lessonProgress: 'Lesson',
         learn: 'Learn',
-        concept: 'Concept',
-        whyItMatters: 'Why it matters',
         modelDialogue: 'Model dialogue',
+        listenRead: 'Listen and read',
         pattern: 'Pattern',
         vocabulary: 'Vocabulary',
         guidedPractice: 'Guided practice',
         sampleAnswer: 'Sample answer',
         commonMistakes: 'Common mistakes',
-        successCheckpoints: 'Success checkpoint',
+        successCheckpoints: 'Success criteria',
         practice: 'Practice',
         optional: 'Optional',
-        required: 'Required',
         showMore: 'Show more',
         showLess: 'Show less',
         milestone: 'Milestone',
-        earned: 'Earned',
-        outcomes: 'Outcomes',
         previous: 'Previous',
         next: 'Next',
+        progress: 'Progress',
+        focusLine: 'Korean focus',
+        objectives: 'Objectives',
+        keyPhrases: 'Key phrases',
+        sayIt: 'Say it',
+        whenUse: 'When to use it',
+        primaryAction: 'Try the exercise',
+        reviewLesson: 'Review the lesson',
+        complete: 'complete',
+        lessonCount: 'lessons',
       }
 
-  // Get active week
+  const lessonPositions = useMemo<LessonPosition[]>(() => {
+    const positions: LessonPosition[] = []
+
+    level.weeks.forEach(week => {
+      week.days.forEach((day, dayIndex) => {
+        day.lessons.forEach((lesson, lessonIndex) => {
+          positions.push({
+            lesson,
+            week,
+            day,
+            dayIndex,
+            lessonIndex,
+            globalIndex: positions.length,
+          })
+        })
+      })
+    })
+
+    return positions
+  }, [level.weeks])
+
   const currentWeek = useMemo(
     () => level.weeks.find(w => w.week === activeWeek) || level.weeks[0],
     [activeWeek, level.weeks],
   )
 
-  // Get active day
   const currentDay = useMemo(
-    () => currentWeek?.days[activeDay],
-    [currentWeek, activeDay],
+    () => currentWeek?.days[activeDay] || currentWeek?.days[0],
+    [activeDay, currentWeek],
   )
 
-  // Get active lesson
   const activeLesson = useMemo(
     () => currentDay?.lessons.find(l => l.id === activeLessonId) || currentDay?.lessons[0],
-    [currentDay, activeLessonId],
+    [activeLessonId, currentDay],
   )
 
-  // Get phrase objects for active lesson
-  const lessonPhrases = useMemo(
-    () => {
-      if (!activeLesson) return []
-      return activeLesson.phraseIds
-        .map(id => level.phrases.find(p => p.id === id))
-        .filter((p): p is CoursePhrase => p !== undefined)
-    },
-    [activeLesson, level.phrases],
+  const activePosition = useMemo(
+    () => lessonPositions.find(position => position.lesson.id === activeLesson?.id) || lessonPositions[0],
+    [activeLesson?.id, lessonPositions],
   )
 
-  // Calculate next/previous lessons
-  const getLessonIndex = (weekNum: number, dayIndex: number, lessonId: string) => {
-    let index = 0
-    for (const week of level.weeks) {
-      if (week.week < weekNum) {
-        for (const day of week.days) {
-          index += day.lessons.length
-        }
-      } else if (week.week === weekNum) {
-        for (let d = 0; d < dayIndex; d++) {
-          index += week.days[d].lessons.length
-        }
-        index += week.days[dayIndex].lessons.findIndex(l => l.id === lessonId)
-        break
-      }
-    }
-    return index
+  const lessonPhrases = useMemo(() => {
+    if (!activeLesson) return []
+
+    return activeLesson.phraseIds
+      .map(id => level.phrases.find(p => p.id === id))
+      .filter((phrase): phrase is CoursePhrase => phrase !== undefined)
+      .slice(0, 6)
+  }, [activeLesson, level.phrases])
+
+  if (!level || !currentWeek || !currentDay || !activeLesson || !activePosition) {
+    return <div className="px-4 py-12 text-center">Loading...</div>
   }
 
-  if (!level || !currentWeek || !currentDay || !activeLesson) {
-    return <div className="text-center py-8">Loading...</div>
+  const progressPercent = Math.round(((activePosition.globalIndex + 1) / lessonPositions.length) * 100)
+  const focusText = getLessonFocus(activeLesson, lessonPhrases)
+  const previousPosition = lessonPositions[activePosition.globalIndex - 1]
+  const nextPosition = lessonPositions[activePosition.globalIndex + 1]
+  const hasGuidedPractice = activeLesson.content.guidedPractice && activeLesson.content.guidedPractice.length > 0
+  const modelSectionLabel = activeLesson.id.startsWith('hangul-') ? copy.listenRead : copy.modelDialogue
+
+  const selectPosition = (position: LessonPosition) => {
+    setActiveWeek(position.week.week)
+    setActiveDay(position.dayIndex)
+    setActiveLessonId(position.lesson.id)
+    setShowAnswer(false)
   }
 
   return (
-    <div className="w-full bg-bg-secondary">
-      {/* HEADER */}
-      <header className="bg-bg-primary border-b border-border-sub sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 py-6">
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-4 items-center">
-            <div>
-              <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span
-                  className="px-2.5 py-1 rounded-lg text-xs font-black uppercase"
-                  style={{ background: 'var(--c-accent-muted)', color: 'var(--c-accent-text)' }}
-                >
-                  Level {level.level}
-                </span>
-                <span className="text-sm font-semibold" style={{ color: 'var(--c-3)' }}>
-                  {level.subtitle[language]}
-                </span>
-              </div>
-              <h1 className="text-3xl sm:text-4xl font-black" style={{ color: 'var(--c-1)' }}>
-                {level.title[language]}
-              </h1>
-            </div>
+    <main className="course-cockpit">
+      <section className="course-shell">
+        <aside className="course-rail" aria-label={copy.courseMap}>
+          <div className="course-rail-header">
+            <span className="course-level-pill">Level {level.level}</span>
+            <h2>{level.title[language]}</h2>
+            <p>{level.subtitle[language]}</p>
+          </div>
 
-            {/* Mini Stats */}
-            <div className="flex gap-4 text-center">
-              <div>
-                <div className="text-2xl font-black" style={{ color: 'var(--c-1)' }}>
-                  {level.duration.weeks}
-                </div>
-                <div className="text-[11px] font-bold uppercase" style={{ color: 'var(--c-4)' }}>
-                  {copy.week}s
-                </div>
+          <div className="course-progress-card">
+            <div className="course-progress-meta">
+              <span>{copy.progress}</span>
+              <strong>{progressPercent}%</strong>
+            </div>
+            <div className="course-progress-track" aria-hidden="true">
+              <span style={{ width: `${progressPercent}%` }} />
+            </div>
+            <p>
+              {activePosition.globalIndex + 1} / {lessonPositions.length} {copy.lessonCount}
+            </p>
+            {currentWeek.milestones && currentWeek.milestones.length > 0 && (
+              <div className="course-progress-milestones">
+                <span>{copy.milestone}</span>
+                {currentWeek.milestones.map(milestone => (
+                  <span key={milestone.badgeId || milestone.name.en}>
+                    {milestone.name[language]}
+                  </span>
+                ))}
               </div>
-              <div>
-                <div className="text-2xl font-black" style={{ color: 'var(--c-1)' }}>
-                  {level.unitCount}
-                </div>
-                <div className="text-[11px] font-bold uppercase" style={{ color: 'var(--c-4)' }}>
-                  {copy.lesson}s
-                </div>
-              </div>
+            )}
+          </div>
+
+          <div className="course-week-lessons">
+            <p>{copy.weekLessons}</p>
+            <div className="course-week-lesson-list" aria-label={`${copy.week} ${currentWeek.week}`}>
+              {currentWeek.days.map((day, dayIndex) => day.lessons.map((lesson, lessonIndex) => {
+                const isActive = dayIndex === activeDay && lesson.id === activeLesson.id
+                return (
+                  <button
+                    key={`${currentWeek.week}-${day.day}-${lesson.id}`}
+                    type="button"
+                    onClick={() => {
+                      setActiveDay(dayIndex)
+                      setActiveLessonId(lesson.id)
+                      setShowAnswer(false)
+                    }}
+                    className={isActive ? 'is-active' : ''}
+                  >
+                    <span>
+                      <small>{copy.day} {day.day}</small>
+                      <strong>{copy.lessonProgress} {lessonIndex + 1}</strong>
+                    </span>
+                    <span>
+                      <strong>{lesson.title[language]}</strong>
+                      <small>{lesson.focus[language]}</small>
+                    </span>
+                  </button>
+                )
+              }))}
             </div>
           </div>
 
-          {/* Description */}
-          <p className="mt-4 max-w-2xl text-base leading-7" style={{ color: 'var(--c-3)' }}>
-            {level.description[language]}
-          </p>
-        </div>
-      </header>
-
-      <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
-        {/* WEEK TABS */}
-        <div className="space-y-2">
-          <p className="text-xs font-bold uppercase" style={{ color: 'var(--c-4)' }}>
-            {copy.week}s
-          </p>
-          <div className="flex gap-1 overflow-x-auto pb-2">
+          <div className="course-week-list" aria-label={copy.weekPlan}>
             {level.weeks.map(week => (
               <button
                 key={week.week}
@@ -203,334 +298,297 @@ export function NewCourseLevelPage({ level }: NewCourseLevelPageProps) {
                   setActiveWeek(week.week)
                   setActiveDay(0)
                   setActiveLessonId(null)
-                }}
-                className={`px-4 py-2 rounded font-semibold text-sm whitespace-nowrap transition-colors ${
-                  activeWeek === week.week
-                    ? 'text-accent-text'
-                    : 'hover:bg-card'
-                }`}
-                style={{
-                  background: activeWeek === week.week ? 'var(--c-accent)' : 'transparent',
-                  color: activeWeek === week.week ? 'var(--c-accent-text)' : 'var(--c-1)',
-                }}
-              >
-                {copy.week} {week.week}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* DAY TABS */}
-        <div className="space-y-2">
-          <p className="text-xs font-bold uppercase" style={{ color: 'var(--c-4)' }}>
-            {copy.day}s
-          </p>
-          <div className="flex gap-1 overflow-x-auto pb-2">
-            {currentWeek.days.map((day, index) => (
-              <button
-                key={index}
-                type="button"
-                onClick={() => {
-                  setActiveDay(index)
-                  setActiveLessonId(null)
-                }}
-                className="px-3 py-2 rounded text-sm whitespace-nowrap transition-colors font-medium"
-                style={{
-                  background: activeDay === index ? 'var(--c-accent)' : 'var(--c-card)',
-                  color: activeDay === index ? 'var(--c-accent-text)' : 'var(--c-1)',
-                }}
-              >
-                {copy.day} {day.day + 1}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* BREADCRUMB & MILESTONES */}
-        <div className="flex justify-between items-center">
-          <div className="text-sm" style={{ color: 'var(--c-3)' }}>
-            <span>{currentWeek.theme[language]}</span>
-            <span className="mx-2">•</span>
-            <span>{currentDay.focus[language]}</span>
-          </div>
-          {currentWeek.milestones && currentWeek.milestones.length > 0 && (
-            <div className="flex gap-2">
-              {currentWeek.milestones.map(milestone => (
-                <div
-                  key={milestone.badgeId}
-                  className="px-2 py-1 rounded text-xs font-semibold flex items-center gap-1"
-                  style={{
-                    background: 'var(--c-accent-muted)',
-                    color: 'var(--c-accent-text)',
-                  }}
-                >
-                  ✓ {milestone.name[language]}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* LESSON CARDS GRID */}
-        <div>
-          <p className="text-xs font-bold uppercase mb-3" style={{ color: 'var(--c-4)' }}>
-            {copy.lesson}s
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-            {currentDay.lessons.map(lesson => (
-              <button
-                key={lesson.id}
-                type="button"
-                onClick={() => {
-                  setActiveLessonId(lesson.id)
                   setShowAnswer(false)
-                  setShowMistakes(false)
-                  setShowVocabulary(false)
                 }}
-                className={`text-left p-4 rounded-lg transition-all ${
-                  activeLessonId === lesson.id
-                    ? 'ring-2'
-                    : 'hover:shadow-lg'
-                }`}
-                style={{
-                  background: activeLessonId === lesson.id ? 'var(--c-accent-muted)' : 'var(--c-card)',
-                  color: 'var(--c-1)',
-                  ringColor: activeLessonId === lesson.id ? 'var(--c-accent)' : 'transparent',
-                }}
+                className={activeWeek === week.week ? 'is-active' : ''}
               >
-                <div className="font-bold text-sm">{lesson.title[language]}</div>
-                <div className="text-xs mt-2 opacity-75">{lesson.focus[language]}</div>
+                <span>
+                  <strong>{copy.week} {week.week}</strong>
+                  <small>{week.days.length} {week.days.length === 1 ? copy.lesson : copy.lessonCount}</small>
+                </span>
+                <small>{week.theme[language]}</small>
               </button>
             ))}
           </div>
-        </div>
+        </aside>
 
-        {/* LESSON CONTENT */}
-        {activeLesson && (
-          <div className="mt-8 space-y-6">
-            {/* Learning Objective */}
-            <section className="p-6 rounded-lg bg-card space-y-3">
-              <div>
-                <h2 className="text-sm font-bold uppercase" style={{ color: 'var(--c-accent-text)' }}>
-                  {copy.learn}
-                </h2>
-                <h1 className="text-3xl font-black mt-2" style={{ color: 'var(--c-1)' }}>
-                  {activeLesson.content.concept[language]}
-                </h1>
+        <div className="course-main">
+          <section className="course-hero" aria-labelledby="course-lesson-title">
+            <div className="course-hero-copy">
+              <div className="course-path-label">
+                {copy.week} {currentWeek.week} / {copy.day} {currentDay.day} / {copy.lesson} {activePosition.lessonIndex + 1}
               </div>
-              <p className="text-lg leading-7" style={{ color: 'var(--c-2)' }}>
-                {activeLesson.content.whyItMatters[language]}
-              </p>
-            </section>
+              <div className="course-hero-progress" aria-label={`${copy.progress}: ${progressPercent}% ${copy.complete}`}>
+                <span><i style={{ width: `${progressPercent}%` }} /></span>
+                <strong>{progressPercent}% {copy.complete}</strong>
+              </div>
+              <h1 id="course-lesson-title">{activeLesson.content.concept[language]}</h1>
+              <p>{activeLesson.content.whyItMatters[language]}</p>
+              <div className="course-hero-actions">
+                <a href={hasGuidedPractice ? '#guided-practice' : '#lesson-body'} className="course-primary-action">
+                  {hasGuidedPractice ? copy.primaryAction : copy.reviewLesson}
+                </a>
+                {activeLesson.content.modelDialogue?.[0] && (
+                  <SpeakButton
+                    text={activeLesson.content.modelDialogue[0].korean}
+                    size="lg"
+                    className="course-speak-button"
+                  />
+                )}
+              </div>
+            </div>
 
-            {/* Model Dialogue */}
-            {activeLesson.content.modelDialogue && activeLesson.content.modelDialogue.length > 0 && (
-              <section className="space-y-3">
-                <h2 className="text-lg font-bold" style={{ color: 'var(--c-1)' }}>
-                  {copy.modelDialogue}
-                </h2>
-                <div className="p-5 rounded-lg bg-card space-y-4">
-                  {activeLesson.content.modelDialogue.map((line, index) => (
-                    <div key={index} className="space-y-2">
-                      <div className="text-xs font-bold uppercase" style={{ color: 'var(--c-4)' }}>
-                        {line.speaker}
-                      </div>
-                      <div className="text-xl font-semibold">{line.korean}</div>
-                      <div style={{ color: 'var(--c-2)' }}>{line.translation[language]}</div>
-                      {line.note && (
-                        <div className="text-sm italic" style={{ color: 'var(--c-3)' }}>
-                          {line.note[language]}
+            <div
+              className={`course-focus-card ${lessonPhrases.length > 0 ? 'has-phrase-pills' : 'is-sparse'}`}
+              aria-label={copy.focusLine}
+            >
+              <span>{copy.focusLine}</span>
+              <strong className="korean-text">{focusText}</strong>
+              {lessonPhrases.length > 0 && (
+                <div className="course-phrase-pills">
+                  {lessonPhrases.map(phrase => (
+                    <span key={phrase.id} className="korean-text">{phrase.korean}</span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+
+          <div className="course-mobile-map" aria-label={copy.courseMap}>
+            <p>{copy.weekLessons}</p>
+            <div className="course-mobile-lessons">
+              {currentWeek.days.map((day, dayIndex) => day.lessons.map((lesson, lessonIndex) => {
+                const isActive = dayIndex === activeDay && lesson.id === activeLesson.id
+                return (
+                  <button
+                    key={`mobile-${currentWeek.week}-${day.day}-${lesson.id}`}
+                    type="button"
+                    onClick={() => {
+                      setActiveDay(dayIndex)
+                      setActiveLessonId(lesson.id)
+                      setShowAnswer(false)
+                    }}
+                    className={isActive ? 'is-active' : ''}
+                  >
+                    {copy.day} {day.day} / {copy.lesson} {lessonIndex + 1}: {lesson.title[language]}
+                  </button>
+                )
+              }))}
+            </div>
+          </div>
+
+          <div id="lesson-body" className="course-stage-list">
+              <section className="course-stage course-stage-learn">
+                <div className="course-stage-label">{copy.learn}</div>
+                <h2>{activeLesson.title[language]}</h2>
+                <p>{activeLesson.focus[language]}</p>
+                <p>{activeLesson.outcome[language]}</p>
+                {activeLesson.content.conceptExplanation && (
+                  <p className="course-concept-note">{activeLesson.content.conceptExplanation[language]}</p>
+                )}
+                {activeLesson.content.learningObjectives.length > 0 && (
+                  <div className="course-objectives">
+                    <strong>{copy.objectives}</strong>
+                    <ul>
+                      {activeLesson.content.learningObjectives.map(objective => (
+                        <li key={objective.en}>{objective[language]}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </section>
+
+              {lessonPhrases.length > 0 && (
+                <section className="course-stage">
+                  <div className="course-stage-label">{copy.keyPhrases}</div>
+                  <div className="course-phrase-deck">
+                    {lessonPhrases.map(phrase => (
+                      <article key={phrase.id}>
+                        <div className="course-phrase-head">
+                          <div>
+                            <strong className="korean-text">{phrase.korean}</strong>
+                            {phrase.romanized && (
+                              <small>{copy.sayIt}: {phrase.romanized}</small>
+                            )}
+                          </div>
+                          <SpeakButton text={phrase.korean} size="md" className="course-inline-speak" />
                         </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
+                        <p>{phrase.meaning[language]}</p>
+                        {phrase.context && <small>{copy.whenUse}: {phrase.context[language]}</small>}
+                        {phrase.registerNote && <small>{phrase.registerNote[language]}</small>}
+                        {phrase.example?.[0] && (
+                          <div className="course-phrase-example">
+                            <span className="korean-text">{phrase.example[0].korean}</span>
+                            <small>{phrase.example[0].translation[language]}</small>
+                          </div>
+                        )}
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              )}
 
-            {/* Patterns */}
-            {activeLesson.content.pattern && activeLesson.content.pattern.length > 0 && (
-              <section className="space-y-3">
-                <h2 className="text-lg font-bold" style={{ color: 'var(--c-1)' }}>
-                  {copy.pattern}
-                </h2>
-                <div className="grid gap-4">
-                  {activeLesson.content.pattern.map(pattern => (
-                    <div key={pattern.name.en} className="p-5 rounded-lg bg-card space-y-3">
-                      <div className="font-bold text-lg">{pattern.name[language]}</div>
-                      <div className="font-mono text-sm p-3 rounded bg-bg-primary" style={{ color: 'var(--c-accent-text)' }}>
-                        {pattern.structure}
-                      </div>
-                      <p style={{ color: 'var(--c-2)' }}>{pattern.explanation[language]}</p>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
+              {activeLesson.content.modelDialogue && activeLesson.content.modelDialogue.length > 0 && (
+                <section className="course-stage">
+                  <div className="course-stage-label">{modelSectionLabel}</div>
+                  <div className="course-dialogue">
+                    {activeLesson.content.modelDialogue.map((line, index) => (
+                      <article key={`${line.speaker}-${index}`}>
+                        <div>
+                          <span>{line.speaker}</span>
+                          <strong className="korean-text">{line.korean}</strong>
+                          <SpeakButton text={line.korean} size="md" className="course-inline-speak" />
+                        </div>
+                        <p>{line.translation[language]}</p>
+                        {line.note && <small>{line.note[language]}</small>}
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              )}
 
-            {/* Vocabulary Groups */}
-            {activeLesson.content.vocabularyGroups && activeLesson.content.vocabularyGroups.length > 0 && (
-              <section className="space-y-3">
-                <button
-                  type="button"
-                  onClick={() => setShowVocabulary(!showVocabulary)}
-                  className="font-bold text-lg flex items-center gap-2 hover:opacity-75 w-full"
-                  style={{ color: 'var(--c-1)' }}
-                >
-                  {copy.vocabulary}
-                  <span className="text-xs" style={{ color: 'var(--c-3)' }}>
-                    {showVocabulary ? copy.showLess : copy.showMore}
-                  </span>
-                </button>
-                {showVocabulary && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {activeLesson.content.pattern && activeLesson.content.pattern.length > 0 && (
+                <section className="course-stage">
+                  <div className="course-stage-label">{copy.pattern}</div>
+                  <div className="course-pattern-grid">
+                    {activeLesson.content.pattern.map(pattern => (
+                      <article key={pattern.name.en}>
+                        <h3>{pattern.name[language]}</h3>
+                        <code>{localizedValue(pattern.structure, language)}</code>
+                        <p>{pattern.explanation[language]}</p>
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {activeLesson.content.vocabularyGroups && activeLesson.content.vocabularyGroups.length > 0 && (
+                <section className="course-stage">
+                  <div className="course-stage-label">{copy.vocabulary}</div>
+                  <div className="course-vocabulary-grid">
                     {activeLesson.content.vocabularyGroups.map(group => (
-                      <div key={group.title.en} className="p-4 rounded-lg bg-card">
-                        <div className="font-bold mb-3">{group.title[language]}</div>
-                        <ul className="space-y-2 text-sm">
+                      <article key={group.title.en}>
+                        <h3>{group.title[language]}</h3>
+                        {group.description && <p>{group.description[language]}</p>}
+                        <ul>
                           {group.items.map(item => (
-                            <li key={item.id} className="flex justify-between gap-2">
-                              <span className="font-medium">{item.korean}</span>
-                              <span style={{ color: 'var(--c-2)' }}>{item.meaning[language]}</span>
+                            <li key={item.id}>
+                              <span>
+                                <strong className="korean-text">{item.korean}</strong>
+                                {item.romanized && <small>{item.romanized}</small>}
+                              </span>
+                              <span>
+                                {item.meaning[language]}
+                                {item.context && <small>{item.context[language]}</small>}
+                              </span>
+                              <SpeakButton text={item.korean} size="sm" className="course-inline-speak" />
                             </li>
                           ))}
                         </ul>
-                      </div>
+                      </article>
                     ))}
                   </div>
-                )}
-              </section>
-            )}
+                </section>
+              )}
 
-            {/* Common Mistakes */}
-            {activeLesson.content.commonMistakes && activeLesson.content.commonMistakes.length > 0 && (
-              <section className="space-y-3">
-                <button
-                  type="button"
-                  onClick={() => setShowMistakes(!showMistakes)}
-                  className="font-bold text-lg flex items-center gap-2 hover:opacity-75 w-full"
-                  style={{ color: 'var(--c-1)' }}
-                >
-                  {copy.commonMistakes}
-                  <span className="text-xs" style={{ color: 'var(--c-3)' }}>
-                    {showMistakes ? copy.showLess : copy.showMore}
-                  </span>
-                </button>
-                {showMistakes && (
-                  <div className="space-y-3">
+              {activeLesson.content.commonMistakes && activeLesson.content.commonMistakes.length > 0 && (
+                <section className="course-stage">
+                  <div className="course-stage-label">{copy.commonMistakes}</div>
+                  <div className="course-mistake-list">
                     {activeLesson.content.commonMistakes.map((mistake, index) => (
-                      <div key={index} className="p-4 rounded-lg bg-card space-y-2">
-                        <div className="text-red-600 font-semibold">✗ {mistake.mistake[language]}</div>
-                        {mistake.whyItHappens && (
-                          <p className="text-sm" style={{ color: 'var(--c-3)' }}>
-                            {mistake.whyItHappens[language]}
-                          </p>
-                        )}
-                        <div className="text-green-600 font-semibold">✓ {mistake.solution[language]}</div>
-                      </div>
+                      <article key={`${mistake.mistake.en}-${index}`}>
+                        <div>
+                          <span aria-hidden="true">!</span>
+                          <strong>{mistake.mistake[language]}</strong>
+                        </div>
+                        {mistake.whyItHappens && <p>{mistake.whyItHappens[language]}</p>}
+                        <p>{mistake.solution[language]}</p>
+                      </article>
                     ))}
                   </div>
-                )}
-              </section>
-            )}
+                </section>
+              )}
 
-            {/* Guided Practice */}
-            {activeLesson.content.guidedPractice && activeLesson.content.guidedPractice.length > 0 && (
-              <section className="space-y-3">
-                <h2 className="text-lg font-bold" style={{ color: 'var(--c-1)' }}>
-                  {copy.guidedPractice}
-                </h2>
-                {activeLesson.content.guidedPractice.map((practice, index) => (
-                  <div key={index} className="p-5 rounded-lg bg-card space-y-3">
-                    <p className="font-semibold text-lg">{practice.prompt[language]}</p>
-                    <button
-                      type="button"
-                      onClick={() => setShowAnswer(!showAnswer)}
-                      className="px-4 py-2 rounded text-sm font-semibold transition-opacity hover:opacity-90"
-                      style={{
-                        background: 'var(--c-accent)',
-                        color: 'var(--c-accent-text)',
-                      }}
-                    >
-                      {showAnswer ? copy.showLess : copy.sampleAnswer}
-                    </button>
-                    {showAnswer && (
-                      <div
-                        className="p-4 rounded bg-bg-primary text-base leading-7"
-                        style={{ color: 'var(--c-2)' }}
+              {activeLesson.content.guidedPractice && activeLesson.content.guidedPractice.length > 0 && (
+                <section id="guided-practice" className="course-stage course-practice-stage">
+                  <div className="course-stage-label">{copy.guidedPractice}</div>
+                  {activeLesson.content.guidedPractice.map((practice, index) => (
+                    <article key={`${practice.prompt.en}-${index}`}>
+                      <p>{practice.prompt[language]}</p>
+                      {practice.tips && <small>{practice.tips[language]}</small>}
+                      <button
+                        type="button"
+                        onClick={() => setShowAnswer(!showAnswer)}
+                        className="course-primary-action"
                       >
-                        {practice.sampleAnswer[language]}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </section>
-            )}
-
-            {/* Success Checkpoints */}
-            {activeLesson.content.successCheckpoints && activeLesson.content.successCheckpoints.length > 0 && (
-              <section className="space-y-3">
-                <h2 className="text-lg font-bold" style={{ color: 'var(--c-1)' }}>
-                  {copy.successCheckpoints}
-                </h2>
-                <ul className="space-y-3">
-                  {activeLesson.content.successCheckpoints.map(checkpoint => (
-                    <li key={checkpoint.criterion.en} className="flex gap-3 p-3 rounded-lg bg-card">
-                      <input
-                        type="checkbox"
-                        className="mt-1 cursor-pointer"
-                        aria-label={checkpoint.criterion[language]}
-                      />
-                      <div className="flex-1">
-                        <div className="font-semibold">{checkpoint.criterion[language]}</div>
-                        <div className="text-sm mt-1" style={{ color: 'var(--c-3)' }}>
-                          {checkpoint.howToVerify[language]}
-                        </div>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-
-            {/* Practice Links */}
-            {activeLesson.practice && activeLesson.practice.length > 0 && (
-              <section className="space-y-3 pt-4 border-t border-border-sub">
-                <h2 className="text-lg font-bold" style={{ color: 'var(--c-1)' }}>
-                  {copy.practice}
-                </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {activeLesson.practice.map(tool => (
-                    <Link
-                      key={tool.tool}
-                      to={localePath(language as any, `/${tool.tool}`)}
-                      className="p-4 rounded-lg bg-card hover:shadow-lg transition-shadow"
-                    >
-                      <div className="font-bold capitalize">{tool.tool}</div>
-                      <div style={{ color: 'var(--c-3)' }}>{tool.purpose[language]}</div>
-                      {tool.optional && (
-                        <div className="text-xs mt-2" style={{ color: 'var(--c-4)' }}>
-                          ({copy.optional})
+                        {showAnswer ? copy.showLess : copy.sampleAnswer}
+                      </button>
+                      {showAnswer && (
+                        <div className="course-answer-panel">
+                          {practice.sampleAnswer[language]}
                         </div>
                       )}
-                    </Link>
+                    </article>
                   ))}
-                </div>
-              </section>
-            )}
+                </section>
+              )}
 
-            {/* Navigation Buttons */}
-            <div className="flex gap-3 pt-6 border-t border-border-sub">
-              <button className="flex items-center gap-2 px-4 py-2 rounded font-semibold hover:opacity-75 transition-opacity">
-                ← {copy.previous}
-              </button>
-              <button className="flex items-center gap-2 px-4 py-2 rounded font-semibold hover:opacity-75 transition-opacity">
-                {copy.next} →
-              </button>
-            </div>
+              {activeLesson.content.successCheckpoints && activeLesson.content.successCheckpoints.length > 0 && (
+                <section className="course-stage">
+                  <div className="course-stage-label">{copy.successCheckpoints}</div>
+                  <ul className="course-checklist">
+                    {activeLesson.content.successCheckpoints.map(checkpoint => (
+                      <li key={checkpoint.criterion.en}>
+                        <label>
+                          <input type="checkbox" aria-label={checkpoint.criterion[language]} />
+                          <span>
+                            <strong>{checkpoint.criterion[language]}</strong>
+                            <small>{checkpoint.howToVerify[language]}</small>
+                          </span>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {activeLesson.practice && activeLesson.practice.length > 0 && (
+                <section className="course-stage">
+                  <div className="course-stage-label">{copy.practice}</div>
+                  <div className="course-tool-grid">
+                    {activeLesson.practice.map(tool => (
+                      <Link
+                        key={tool.tool}
+                        to={localePath(language, getPracticeRoute(tool.tool))}
+                      >
+                        <strong>{tool.tool.replace('-', ' ')}</strong>
+                        <span>{tool.purpose[language]}</span>
+                        {tool.optional && <small>{copy.optional}</small>}
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              )}
           </div>
-        )}
-      </div>
-    </div>
+
+          <nav className="course-bottom-nav" aria-label="Lesson navigation">
+            <button
+              type="button"
+              onClick={() => previousPosition && selectPosition(previousPosition)}
+              disabled={!previousPosition}
+            >
+              {copy.previous}
+            </button>
+            <button
+              type="button"
+              onClick={() => nextPosition && selectPosition(nextPosition)}
+              disabled={!nextPosition}
+            >
+              {copy.next}
+            </button>
+          </nav>
+        </div>
+      </section>
+    </main>
   )
 }

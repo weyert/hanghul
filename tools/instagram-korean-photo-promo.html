@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cute Hangul Promo</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #2c2721;
+        --muted: #756b60;
+        --paper: #fffaf2;
+        --cream: #fff1dc;
+        --peach: #ffb59d;
+        --rose: #f57386;
+        --sky: #9edcf3;
+        --mint: #a9e5cb;
+        --butter: #ffe27a;
+        --lilac: #c7b8ff;
+        --line: #332c25;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        padding: 48px;
+        display: grid;
+        gap: 48px;
+        justify-items: center;
+        background: #f4eee6;
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      }
+
+      .asset {
+        position: relative;
+        width: 1080px;
+        overflow: hidden;
+        isolation: isolate;
+        background:
+          linear-gradient(90deg, rgba(44,39,33,0.035) 1px, transparent 1px),
+          linear-gradient(rgba(44,39,33,0.035) 1px, transparent 1px),
+          radial-gradient(circle at 14% 12%, rgba(255,181,157,0.42), transparent 26%),
+          radial-gradient(circle at 88% 18%, rgba(158,220,243,0.40), transparent 28%),
+          radial-gradient(circle at 74% 88%, rgba(169,229,203,0.46), transparent 32%),
+          var(--paper);
+        background-size: 52px 52px, 52px 52px, auto, auto, auto, auto;
+        color: var(--ink);
+      }
+
+      .feed { height: 1350px; }
+      .reel { height: 1920px; }
+
+      .content {
+        position: relative;
+        z-index: 2;
+        height: 100%;
+        padding: 70px 70px 78px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .reel .content { padding: 104px 70px 160px; }
+
+      .top {
+        display: flex;
+        justify-content: space-between;
+        gap: 28px;
+        font-size: 29px;
+        line-height: 1;
+        font-weight: 950;
+      }
+
+      .korean-label {
+        font-family: "AppleMyungjo", "Batang", Georgia, serif;
+        font-size: 42px;
+        letter-spacing: 0;
+      }
+
+      .sticker {
+        width: fit-content;
+        margin-top: 104px;
+        padding: 13px 19px 15px;
+        border: 3px solid var(--line);
+        border-radius: 999px;
+        background: var(--butter);
+        box-shadow: 8px 8px 0 var(--line);
+        font-size: 27px;
+        line-height: 1;
+        font-weight: 1000;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        transform: rotate(-2deg);
+      }
+
+      .reel .sticker {
+        margin-top: 176px;
+        font-size: 31px;
+      }
+
+      h1 {
+        max-width: 920px;
+        margin: 38px 0 0;
+        font-family: Georgia, "Times New Roman", "AppleMyungjo", "Batang", serif;
+        font-size: 112px;
+        line-height: 0.91;
+        letter-spacing: 0;
+        font-weight: 1000;
+      }
+
+      .reel h1 { font-size: 140px; }
+
+      .sub {
+        max-width: 820px;
+        margin: 30px 0 0;
+        font-size: 39px;
+        line-height: 1.16;
+        font-weight: 850;
+        color: var(--muted);
+      }
+
+      .reel .sub {
+        max-width: 860px;
+        font-size: 47px;
+      }
+
+      .footer {
+        margin-top: auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 28px;
+        font-size: 31px;
+        line-height: 1.1;
+        font-weight: 1000;
+      }
+
+      .footer span:last-child { color: var(--muted); }
+
+      .float {
+        position: absolute;
+        z-index: 1;
+        border: 3px solid var(--line);
+        box-shadow: 12px 12px 0 rgba(44,39,33,0.18);
+      }
+
+      .card {
+        width: 214px;
+        height: 214px;
+        display: grid;
+        place-items: center;
+        border-radius: 34px;
+        font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+        font-size: 108px;
+        line-height: 1;
+        font-weight: 1000;
+      }
+
+      .pill {
+        padding: 20px 28px;
+        border-radius: 999px;
+        font-size: 34px;
+        line-height: 1;
+        font-weight: 1000;
+      }
+
+      .a { right: 70px; top: 430px; background: var(--sky); transform: rotate(6deg); }
+      .b { right: 190px; bottom: 308px; background: var(--mint); transform: rotate(-7deg); }
+      .c { right: 24px; bottom: 535px; background: var(--peach); transform: rotate(8deg); }
+      .d { left: 76px; bottom: 306px; background: var(--lilac); transform: rotate(5deg); }
+      .e { right: 92px; top: 742px; background: white; transform: rotate(4deg); }
+
+      #reel-cover .a {
+        right: 86px;
+        top: 315px;
+      }
+
+      #reel-cover .e {
+        right: 76px;
+        top: 870px;
+      }
+
+      #reel-tools .d {
+        left: 90px;
+        bottom: 248px;
+        width: 176px;
+        height: 176px;
+        font-size: 88px;
+      }
+
+      .spark {
+        position: absolute;
+        z-index: 1;
+        font-size: 58px;
+        font-weight: 1000;
+        color: var(--rose);
+      }
+
+      .spark.one { left: 100px; top: 270px; transform: rotate(-16deg); }
+      .spark.two { right: 276px; top: 288px; color: var(--mint); transform: rotate(12deg); }
+      .spark.three { left: 130px; bottom: 238px; color: var(--sky); transform: rotate(9deg); }
+
+      .formula {
+        margin-top: 82px;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+        align-items: center;
+        gap: 15px;
+        max-width: 920px;
+      }
+
+      .tile {
+        height: 154px;
+        display: grid;
+        place-items: center;
+        border: 3px solid var(--line);
+        border-radius: 28px;
+        box-shadow: 9px 9px 0 rgba(44,39,33,0.16);
+        font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+        font-size: 86px;
+        line-height: 1;
+        font-weight: 1000;
+      }
+
+      .tile.red { background: var(--peach); }
+      .tile.teal { background: var(--mint); }
+      .tile.gold { background: var(--butter); }
+      .tile.final { background: white; }
+      .op { font-size: 54px; font-weight: 1000; color: var(--muted); }
+
+      .panel {
+        margin-top: 80px;
+        display: grid;
+        gap: 18px;
+        width: min(850px, 100%);
+      }
+
+      .tool {
+        padding: 25px 28px 27px;
+        border: 3px solid var(--line);
+        border-radius: 28px;
+        background: white;
+        box-shadow: 10px 10px 0 rgba(44,39,33,0.16);
+        font-size: 39px;
+        line-height: 1.05;
+        font-weight: 950;
+      }
+
+      .tool:nth-child(1) { background: #fff5b8; }
+      .tool:nth-child(2) { background: #c8f1e1; }
+      .tool:nth-child(3) { background: #ffd7c8; }
+
+      .number { display: inline-block; min-width: 1.25em; color: var(--rose); }
+    </style>
+  </head>
+  <body>
+    <article id="feed" class="asset feed">
+      <div class="spark one">✦</div>
+      <div class="spark two">✿</div>
+      <div class="float card a">한</div>
+      <div class="float card b">가</div>
+      <div class="float pill c">free</div>
+      <div class="content">
+        <header class="top"><span class="korean-label">한글 배우기</span></header>
+        <div class="sticker">cute first step</div>
+        <h1>Make Korean letters feel friendly</h1>
+        <p class="sub">A tiny free Hangul site with letter cards, syllable blocks, pronunciation help, and quick quizzes</p>
+        <footer class="footer"><span>korean.youcanlearn.it</span><span>live now</span></footer>
+      </div>
+    </article>
+
+    <article id="reel-cover" class="asset reel">
+      <div class="spark one">✦</div>
+      <div class="spark two">✿</div>
+      <div class="float card a">가</div>
+      <div class="float card b">나</div>
+      <div class="float pill e">한글</div>
+      <div class="content">
+        <header class="top"><span class="korean-label">한글</span></header>
+        <div class="sticker">learn Korean</div>
+        <h1>Korean letters, but less scary</h1>
+        <p class="sub">Start with Hangul. Build the blocks. Test yourself when it clicks</p>
+        <footer class="footer"><span>korean.youcanlearn.it</span><span>try it free</span></footer>
+      </div>
+    </article>
+
+    <article id="reel-tools" class="asset reel">
+      <div class="spark one">✦</div>
+      <div class="spark three">✿</div>
+      <div class="float card d">강</div>
+      <div class="content">
+        <header class="top"><span class="korean-label">배우기</span></header>
+        <div class="sticker">inside the site</div>
+        <h1>Letters become little blocks</h1>
+        <div class="formula">
+          <span class="tile red">ㄱ</span><span class="op">+</span><span class="tile teal">ㅏ</span><span class="op">+</span><span class="tile gold">ㅇ</span><span class="op">=</span><span class="tile final">강</span>
+        </div>
+        <div class="panel">
+          <div class="tool"><span class="number">1.</span> Learn the Hangul cards</div>
+          <div class="tool"><span class="number">2.</span> Build syllables visually</div>
+          <div class="tool"><span class="number">3.</span> Practice with quick quizzes</div>
+        </div>
+        <footer class="footer"><span>korean.youcanlearn.it</span><span>free beginner tool</span></footer>
+      </div>
+    </article>
+  </body>
+</html>

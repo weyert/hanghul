@@ -35,6 +35,8 @@ export const FLAGS = {
   SENTENCE_PATTERNS: 'sentence-patterns',
   BEGINNER_ROADMAP: 'beginner-roadmap',
   QUIZ_WRONG_HINTS: 'quiz-wrong-hints',
+  FEMALE_VOICE_ONLY: 'female-voice-only',
+  NEW_COURSE_LEVEL_PAGE: 'new-course-level-page',
 } as const
 
 export type FlagKey = (typeof FLAGS)[keyof typeof FLAGS]

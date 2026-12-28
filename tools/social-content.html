@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hangul Social Content</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --page: #100e0c;
+        --paper: #f7f3ed;
+        --ink: #f0ebe0;
+        --dark-ink: #181410;
+        --muted: #b7ada1;
+        --dim: #81766c;
+        --red: #c8432b;
+        --red-soft: #e8856e;
+        --teal: #4a9e8a;
+        --teal-soft: #6ec0af;
+        --gold: #c49a3c;
+        --gold-soft: #dbb85a;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 48px;
+        display: grid;
+        gap: 48px;
+        justify-items: center;
+        background: #050403;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      }
+
+      .asset {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        background: var(--page);
+        color: var(--ink);
+      }
+
+      .square { width: 1080px; height: 1080px; }
+      .feed { width: 1080px; height: 1350px; }
+      .reel { width: 1080px; height: 1920px; }
+
+      .asset::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -3;
+        background-image: var(--bg);
+        background-size: cover;
+        background-position: center;
+        transform: scale(1.02);
+      }
+
+      .asset::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        background:
+          radial-gradient(circle at 78% 18%, rgba(200, 67, 43, 0.24), transparent 34%),
+          radial-gradient(circle at 20% 86%, rgba(74, 158, 138, 0.16), transparent 36%),
+          linear-gradient(180deg, rgba(16, 14, 12, 0.18), rgba(16, 14, 12, 0.90));
+      }
+
+      .light {
+        color: var(--dark-ink);
+        background: var(--paper);
+      }
+
+      .light::after {
+        background:
+          radial-gradient(circle at 80% 18%, rgba(184, 56, 37, 0.20), transparent 34%),
+          radial-gradient(circle at 20% 86%, rgba(74, 158, 138, 0.13), transparent 36%),
+          linear-gradient(180deg, rgba(247, 243, 237, 0.18), rgba(247, 243, 237, 0.88));
+      }
+
+      .shade {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: linear-gradient(90deg, rgba(16, 14, 12, 0.92) 0%, rgba(16, 14, 12, 0.74) 52%, rgba(16, 14, 12, 0.30) 100%);
+      }
+
+      .light .shade {
+        background: linear-gradient(90deg, rgba(247, 243, 237, 0.94) 0%, rgba(247, 243, 237, 0.80) 56%, rgba(247, 243, 237, 0.32) 100%);
+      }
+
+      .content {
+        height: 100%;
+        padding: 78px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .reel .content {
+        padding: 112px 78px 168px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 28px;
+        color: currentColor;
+        opacity: 0.82;
+        font-size: 26px;
+        font-weight: 800;
+      }
+
+      .brand strong {
+        opacity: 1;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 36px;
+      }
+
+      .reel .brand {
+        font-size: 28px;
+      }
+
+      .reel .brand strong {
+        font-size: 40px;
+      }
+
+      .kicker {
+        width: fit-content;
+        margin-top: 118px;
+        padding: 12px 18px;
+        border: 1px solid rgba(232, 133, 110, 0.36);
+        border-radius: 999px;
+        background: rgba(200, 67, 43, 0.15);
+        color: var(--red-soft);
+        font-size: 25px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .reel .kicker {
+        margin-top: 210px;
+        font-size: 28px;
+      }
+
+      h1 {
+        max-width: 860px;
+        margin: 32px 0 0;
+        font-family: Georgia, "Times New Roman", "AppleMyungjo", "Batang", serif;
+        font-size: 110px;
+        line-height: 0.94;
+        font-weight: 950;
+        letter-spacing: 0;
+      }
+
+      .reel h1 {
+        margin-top: 38px;
+        font-size: 126px;
+        line-height: 0.92;
+      }
+
+      .sub {
+        max-width: 750px;
+        margin: 34px 0 0;
+        color: currentColor;
+        opacity: 0.72;
+        font-size: 36px;
+        line-height: 1.24;
+        font-weight: 650;
+      }
+
+      .reel .sub {
+        font-size: 42px;
+      }
+
+      .bottom {
+        margin-top: auto;
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 28px;
+      }
+
+      .url,
+      .handle {
+        color: currentColor;
+        font-size: 31px;
+        font-weight: 880;
+      }
+
+      .handle {
+        opacity: 0.72;
+      }
+
+      .pill-row {
+        display: flex;
+        gap: 14px;
+      }
+
+      .pill,
+      .step,
+      .tile,
+      .answer {
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.08);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.24);
+      }
+
+      .light .pill,
+      .light .step,
+      .light .tile,
+      .light .answer {
+        border-color: rgba(26, 22, 18, 0.10);
+        background: rgba(255, 255, 255, 0.70);
+        box-shadow: 0 20px 54px rgba(26, 22, 18, 0.10);
+      }
+
+      .pill {
+        min-width: 92px;
+        padding: 16px 18px;
+        border-radius: 16px;
+        text-align: center;
+      }
+
+      .glyph {
+        display: block;
+        font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+        font-size: 50px;
+        font-weight: 950;
+        line-height: 1;
+      }
+
+      .label {
+        display: block;
+        margin-top: 8px;
+        color: currentColor;
+        opacity: 0.52;
+        font-size: 13px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .red { color: var(--red-soft); }
+      .teal { color: var(--teal-soft); }
+      .gold { color: var(--gold-soft); }
+      .light .red { color: #b83825; }
+      .light .teal { color: #357a6a; }
+      .light .gold { color: #9e7a20; }
+
+      .letters {
+        margin-top: 86px;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+        align-items: center;
+        gap: 18px;
+      }
+
+      .tile {
+        height: 154px;
+        display: grid;
+        place-items: center;
+        border-radius: 20px;
+        font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+        font-size: 86px;
+        font-weight: 950;
+      }
+
+      .op {
+        color: currentColor;
+        opacity: 0.72;
+        font-size: 58px;
+        font-weight: 900;
+      }
+
+      .stack {
+        margin-top: 54px;
+        display: grid;
+        gap: 16px;
+        max-width: 780px;
+      }
+
+      .step {
+        display: grid;
+        grid-template-columns: 76px 1fr;
+        align-items: center;
+        gap: 22px;
+        padding: 20px 24px;
+        border-radius: 18px;
+      }
+
+      .num {
+        width: 56px;
+        height: 56px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: rgba(200, 67, 43, 0.18);
+        color: var(--red-soft);
+        font-size: 25px;
+        font-weight: 950;
+      }
+
+      .step span:last-child {
+        font-size: 34px;
+        font-weight: 820;
+      }
+
+      .quiz-grid {
+        margin-top: 74px;
+        display: grid;
+        gap: 18px;
+        max-width: 760px;
+      }
+
+      .answer {
+        padding: 24px 30px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 34px;
+        font-weight: 850;
+      }
+
+      .answer b {
+        font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+        font-size: 52px;
+      }
+
+      .big-hangul {
+        position: absolute;
+        right: 42px;
+        bottom: 165px;
+        z-index: -1;
+        color: currentColor;
+        opacity: 0.08;
+        font-family: "AppleMyungjo", "Batang", Georgia, serif;
+        font-size: 360px;
+        line-height: 1;
+        font-weight: 950;
+      }
+
+      .reel .big-hangul {
+        right: -30px;
+        bottom: 320px;
+        font-size: 560px;
+      }
+
+      .safe-note {
+        margin-top: 34px;
+        max-width: 710px;
+        color: currentColor;
+        opacity: 0.68;
+        font-size: 30px;
+        line-height: 1.28;
+        font-weight: 700;
+      }
+
+      .formula-title {
+        font-family: "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+        font-size: 96px;
+        line-height: 1.08;
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <article id="feed-01" class="asset feed" style="--bg: url('../public/social/hangul-square.png')">
+      <div class="shade"></div>
+      <div class="content">
+        <header class="brand"><strong>한글 배우기</strong><span>@by.weyert</span></header>
+        <div class="kicker">Korean from zero</div>
+        <h1>Start reading Korean today.</h1>
+        <p class="sub">Begin with Hangul: clear cards, syllable tools, pronunciation, and quizzes.</p>
+        <footer class="bottom"><span class="url">korean.youcanlearn.it</span><span class="handle">by @by.weyert</span></footer>
+      </div>
+    </article>
+
+    <article id="feed-02" class="asset feed light" style="--bg: url('../public/social/hangul-og-syllables.png')">
+      <div class="shade"></div>
+      <div class="content">
+        <header class="brand"><strong>한글 배우기</strong><span>@by.weyert</span></header>
+        <div class="kicker">Tiny lesson</div>
+        <h1>Hangul is built, not memorized.</h1>
+        <div class="letters">
+          <span class="tile red">ㄱ</span><span class="op">+</span><span class="tile teal">ㅏ</span><span class="op">+</span><span class="tile gold">ㅇ</span><span class="op">=</span><span class="tile">강</span>
+        </div>
+        <footer class="bottom"><span class="url">Build your first syllables</span><span class="handle">korean.youcanlearn.it</span></footer>
+      </div>
+    </article>
+
+    <article id="feed-03" class="asset feed" style="--bg: url('../public/artwork/english-guide.jpg')">
+      <div class="shade"></div>
+      <div class="big-hangul">가</div>
+      <div class="content">
+        <header class="brand"><strong>한글 배우기</strong><span>@by.weyert</span></header>
+        <div class="kicker">Beginner mistake</div>
+        <h1>Stop leaning on romanization.</h1>
+        <p class="sub">Roman letters help for a minute. Hangul helps forever. Learn the sounds directly.</p>
+        <footer class="bottom"><span class="url">Read Korean as Korean</span><span class="handle">korean.youcanlearn.it</span></footer>
+      </div>
+    </article>
+
+    <article id="feed-04" class="asset feed light" style="--bg: url('../public/artwork/learn-path.jpg')">
+      <div class="shade"></div>
+      <div class="content">
+        <header class="brand"><strong>한글 배우기</strong><span>@by.weyert</span></header>
+        <div class="kicker">Beginner roadmap</div>
+        <h1>Ten minutes at a time.</h1>
+        <div class="stack">
+          <div class="step"><span class="num">1</span><span>Consonants</span></div>
+          <div class="step"><span class="num">2</span><span>Vowels</span></div>
+          <div class="step"><span class="num">3</span><span>Syllable blocks</span></div>
+          <div class="step"><span class="num">4</span><span>Quiz yourself</span></div>
+        </div>
+        <footer class="bottom"><span class="url">Start free</span><span class="handle">korean.youcanlearn.it</span></footer>
+      </div>
+    </article>
+
+    <article id="feed-05" class="asset feed" style="--bg: url('../public/artwork/quiz.jpg')">
+      <div class="shade"></div>
+      <div class="content">
+        <header class="brand"><strong>한글 배우기</strong><span>@by.weyert</span></header>
+        <div class="kicker">Quick quiz</div>
+        <h1>Can you read this?</h1>
+        <div class="quiz-grid">
+          <div class="answer"><span>A. ga</span><b>가</b></div>
+          <div class="answer"><span>B. gang</span><b>강</b></div>
+          <div class="answer"><span>C. geo</span><b>거</b></div>
+        </div>
+        <footer class="bottom"><span class="url">Try the quiz</span><span class="handle">korean.youcanlearn.it</span></footer>
+      </div>
+    </article>
+
+    <article id="feed-06" class="asset feed light" style="--bg: url('../public/artwork/contrast-drills.jpg')">
+      <div class="shade"></div>
+      <div class="content">
+        <header class="brand"><strong>한글 배우기</strong><span>@by.weyert</span></header>
+        <div class="kicker">Pronunciation</div>
+        <h1>Hear the difference before you memorize.</h1>
+        <p class="sub">Use contrast drills and IPA notes to make tricky Korean sounds less blurry.</p>
+        <footer class="bottom"><span class="url">Practice the sounds</span><span class="handle">korean.youcanlearn.it</span></footer>
+      </div>
+    </article>
+
+    <article id="reel-01" class="asset reel" style="--bg: url('../public/artwork/typing.jpg')">
+      <div class="shade"></div>
+      <div class="big-hangul">한</div>
+      <div class="content">
+        <header class="brand"><strong>한글 배우기</strong><span>@by.weyert</span></header>
+        <div class="kicker">Reel hook</div>
+        <h1>Korean signs stop looking impossible.</h1>
+        <p class="sub">When Hangul finally clicks, you stop seeing symbols and start seeing sounds.</p>
+        <footer class="bottom"><span class="url">korean.youcanlearn.it</span><span class="handle">Follow @by.weyert</span></footer>
+      </div>
+    </article>
+
+    <article id="reel-02" class="asset reel light" style="--bg: url('../public/social/hangul-og-syllables.png')">
+      <div class="shade"></div>
+      <div class="content">
+        <header class="brand"><strong>한글 배우기</strong><span>@by.weyert</span></header>
+        <div class="kicker">15-second lesson</div>
+        <h1 class="formula-title">ㄱ + ㅏ + ㅇ = 강</h1>
+        <p class="safe-note">Initial consonant. Vowel. Final consonant. One block. One sound.</p>
+        <div class="letters">
+          <span class="tile red">ㄱ</span><span class="op">+</span><span class="tile teal">ㅏ</span><span class="op">+</span><span class="tile gold">ㅇ</span><span class="op">=</span><span class="tile">강</span>
+        </div>
+        <footer class="bottom"><span class="url">Try the syllable tools</span><span class="handle">korean.youcanlearn.it</span></footer>
+      </div>
+    </article>
+
+    <article id="reel-03" class="asset reel" style="--bg: url('../public/artwork/writing-practice.jpg')">
+      <div class="shade"></div>
+      <div class="big-hangul">발</div>
+      <div class="content">
+        <header class="brand"><strong>한글 배우기</strong><span>@by.weyert</span></header>
+        <div class="kicker">Avoid this</div>
+        <h1>3 Hangul mistakes beginners make.</h1>
+        <p class="sub">Romanizing too long. Ignoring batchim. Guessing pronunciation from English.</p>
+        <footer class="bottom"><span class="url">Fix them free</span><span class="handle">korean.youcanlearn.it</span></footer>
+      </div>
+    </article>
+  </body>
+</html>
